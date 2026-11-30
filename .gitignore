@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.wallet-data*/
+.wallet-runtime/
+.firebase/
+*-debug.log*
