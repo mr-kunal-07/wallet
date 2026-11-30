@@ -11,6 +11,7 @@ import { db } from './firebase'
 import { dateLabel, localDate, preciseMoney } from './model'
 import { Empty, Modal } from './ui'
 import { Actions } from './Forms'
+import { AmountInput } from './AmountInput'
 
 export function Udhari({ uid }) {
   const [rows, setRows] = useState(null)
@@ -55,6 +56,8 @@ export function Udhari({ uid }) {
     const fields = new FormData(event.currentTarget)
     const amount = Math.round(Number(fields.get('amount')) * 100)
     const date = String(fields.get('date'))
+    const description = String(fields.get('description') ?? '').trim()
+    const notes = description || entry.description ? { description } : {}
     setBusy(true)
     setError('')
     try {
@@ -81,6 +84,7 @@ export function Udhari({ uid }) {
               throw new Error('Date and type are fixed after a repayment.')
             transaction.update(ref, {
               name,
+              ...notes,
               direction,
               date,
               amount,
@@ -102,6 +106,7 @@ export function Udhari({ uid }) {
         if (!name) throw new Error('Enter a name.')
         await addDoc(collection(db, 'walletUsers', uid, 'udhari'), {
           name,
+          ...notes,
           direction: String(fields.get('direction')),
           amount,
           date,
@@ -221,6 +226,9 @@ export function Udhari({ uid }) {
             {row.direction === 'lent' ? 'Lent' : 'Borrowed'}{' '}
             {preciseMoney(row.amount)} · {dateLabel(row.date)}
           </p>
+          {row.description && (
+            <p className="udhari-description">{row.description}</p>
+          )}
           {row.repayments.length > 0 && (
             <details className="ledger-history">
               <summary>
@@ -279,6 +287,16 @@ export function Udhari({ uid }) {
                   />
                 </label>
                 <label>
+                  Description (optional)
+                  <textarea
+                    name="description"
+                    defaultValue={entry.description}
+                    maxLength={240}
+                    rows={2}
+                    placeholder="What was this for?"
+                  />
+                </label>
+                <label>
                   Type
                   <select
                     name="direction"
@@ -291,19 +309,10 @@ export function Udhari({ uid }) {
                 </label>
               </>
             )}
-            <label>
-              Amount (₹)
-              <input
-                name="amount"
-                type="number"
-                inputMode="decimal"
-                min="0.01"
-                max={(repayment ? entry.remaining : 99999999999) / 100}
-                defaultValue={editing ? entry.amount / 100 : undefined}
-                step="0.01"
-                required
-              />
-            </label>
+            <AmountInput
+              maximum={repayment ? entry.remaining : 99999999999}
+              amount={editing ? entry.amount : undefined}
+            />
             <label>
               Date
               <input

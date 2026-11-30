@@ -1595,3 +1595,154 @@ form select:disabled {
     width: 100%;
   }
 }
+
+.transaction-search {
+  grid-template-columns: minmax(0, 1fr);
+}
+.transaction-search .search-input {
+  max-width: none;
+}
+.transaction-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.transaction-options label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--secondary);
+  font-size: 12px;
+}
+.transaction-options select,
+.ledger-filter select,
+form select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background-color: #fff;
+  padding-inline: 8px 24px;
+  background-position: right 4px center;
+}
+.ledger-filter select {
+  width: min(190px, 100%);
+  margin-left: auto;
+}
+.ledger-filter select:focus-visible {
+  outline-offset: -2px;
+}
+@media (max-width: 599px) {
+  .month-control {
+    position: static;
+  }
+  .header-actions {
+    position: relative;
+  }
+  .month-pop {
+    inset-inline: 0;
+    width: 100%;
+  }
+}
+@media (forced-colors: active) {
+  form select,
+  .table-tools select,
+  .ledger-filter select {
+    appearance: auto;
+  }
+}
+
+@media (max-width: 359px) {
+  .transaction-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .transaction-options label:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.udhari-amount {
+  display: grid;
+  gap: 6px;
+}
+.udhari-amount-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px;
+  gap: 6px;
+}
+.udhari-amount-line button {
+  padding: 0;
+}
+.amount-calculator {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+}
+.amount-calculator > button {
+  justify-self: end;
+}
+.calculator-operands {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 68px minmax(0, 1fr);
+  gap: 6px;
+}
+.calculator-operands label {
+  min-width: 0;
+}
+
+.amount-calculator {
+  background: #f4f4f4;
+  padding: 12px;
+}
+.calculator-operands {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.calculator-operands input {
+  background: white;
+}
+.calculator-operators {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.calculator-operators button {
+  min-height: 44px;
+  background: white;
+  border: 1px solid var(--line);
+  font-size: 20px;
+}
+.calculator-operators button[aria-pressed='true'] {
+  color: #0043ce;
+  background: #edf5ff;
+  border-color: var(--blue);
+}
+.calculator-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.calculator-result output {
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.calculator-result button:disabled {
+  cursor: default;
+}
+
+form textarea[name='description'] {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-bottom-color: #8d8d8d;
+  background: #f4f4f4;
+  color: #161616;
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+.udhari-record .udhari-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

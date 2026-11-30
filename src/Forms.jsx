@@ -8,6 +8,7 @@ import {
   monthLabel,
 } from './model'
 import { Modal } from './ui'
+import { AmountInput } from './AmountInput'
 
 const message = (err) =>
   ({
@@ -16,27 +17,6 @@ const message = (err) =>
   })[err.code] ||
   err.message ||
   'The change could not be saved. Please try again.'
-function AmountInput({ amount }) {
-  return (
-    <label>
-      Amount
-      <div className="amount-input">
-        <span>₹</span>
-        <input
-          name="amount"
-          type="number"
-          inputMode="decimal"
-          min="0.01"
-          step="0.01"
-          max="999999999.99"
-          placeholder="0.00"
-          required
-          defaultValue={amount ? amount / 100 : ''}
-        />
-      </div>
-    </label>
-  )
-}
 function readAmount(form) {
   const value = Math.round(Number(form.get('amount')) * 100)
   if (!Number.isSafeInteger(value) || value <= 0 || value > 99999999999)

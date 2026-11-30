@@ -197,7 +197,7 @@ function Transactions({ rows, edit }) {
     <div className="transaction-workspace">
       <MonthStats rows={rows} />
       <section className="panel detailed" aria-label="Transaction history">
-        <div className="table-tools">
+        <div className="table-tools transaction-search">
           <div className="search-input">
             <Search size={16} />
             <input
@@ -207,36 +207,45 @@ function Transactions({ rows, edit }) {
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <select
-            aria-label="Transaction type"
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-          >
-            <option value="all">All types</option>
-            <option value="income">Income</option>
-            <option value="expense">Expenses</option>
-          </select>
         </div>
         <div className="table-tools transaction-options">
-          <select
-            aria-label="Transaction category"
-            value={activeCategory}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            <option value="">All categories</option>
-            {categories.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-          <select
-            aria-label="Sort transactions"
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-          >
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="largest">Largest amount</option>
-          </select>
+          <label>
+            Type
+            <select
+              aria-label="Transaction type"
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+            >
+              <option value="all">All types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expenses</option>
+            </select>
+          </label>
+          <label>
+            Category
+            <select
+              aria-label="Transaction category"
+              value={activeCategory}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option value="">All</option>
+              {categories.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Sort by
+            <select
+              aria-label="Sort transactions"
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+            >
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="largest">Amount</option>
+            </select>
+          </label>
         </div>
         <div className="transaction-results">
           <span role="status">

@@ -10,6 +10,7 @@ import {
 import { db } from './firebase'
 import { dateLabel, localDate, preciseMoney } from './model'
 import { Empty, Modal } from './ui'
+import { AmountInput } from './AmountInput'
 import { Actions, useSave } from './Forms'
 
 const kinds = {
@@ -176,19 +177,7 @@ export function Savings({ uid }) {
                 ))}
               </select>
             </label>
-            <label>
-              Amount (₹)
-              <input
-                name="amount"
-                type="number"
-                inputMode="decimal"
-                min="0.01"
-                max="999999999.99"
-                step="0.01"
-                defaultValue={adding.id ? adding.amount / 100 : undefined}
-                required
-              />
-            </label>
+            <AmountInput amount={adding.amount} />
             <label>
               Date
               <input

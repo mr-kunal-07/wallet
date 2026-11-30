@@ -35,7 +35,8 @@ service cloud.firestore {
           return value is string && value.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])');
         }
         function validDetails(d) {
-          return d.keys().hasOnly(['name','direction','amount','date','remaining','repayments'])
+          return d.keys().hasOnly(['name','direction','amount','date','remaining','repayments','description'])
+            && (!('description' in d) || (d.description is string && d.description.size() <= 240))
             && d.name is string && d.name.size() > 0 && d.name.size() <= 80
             && d.direction in ['lent','borrowed'] && validAmount(d.amount)
             && validDate(d.date);
