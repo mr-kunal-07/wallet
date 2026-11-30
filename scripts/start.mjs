@@ -3,12 +3,16 @@ import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer, loadEnv } from 'vite'
+import { walletConfig } from '../src/config.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 process.chdir(root)
 const env = loadEnv('development', root)
-const local =
-  process.argv.includes('--emulators') || !env.VITE_FIREBASE_PROJECT_ID
+const explicitEmulator = process.argv.includes('--emulators')
+const { local } = walletConfig(
+  explicitEmulator ? { ...env, VITE_WALLET_EMULATORS: 'true' } : env,
+  true,
+)
 const open = process.argv.includes('--open')
 const address = 'http://localhost:5188/'
 if (open && process.platform === 'win32') {
@@ -16,7 +20,11 @@ if (open && process.platform === 'win32') {
     .then((response) => response.text())
     .catch(() => '')
   if (existing.includes('<title>Wallet · Personal finance</title>')) {
-    spawn('explorer.exe', [address], { detached: true, stdio: 'ignore', windowsHide: true }).unref()
+    spawn('explorer.exe', [address], {
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: true,
+    }).unref()
     console.log('Wallet is running at ' + address)
     process.exit(0)
   }

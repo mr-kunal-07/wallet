@@ -8,10 +8,19 @@
     />
     <meta name="theme-color" content="#181a20" />
     <link rel="icon" href="/wallet.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/wallet-180.png" />
+    <meta name="apple-mobile-web-app-title" content="Wallet" />
+    <link rel="stylesheet" href="/src/loading.css" />
     <title>Wallet · Personal finance</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="wallet-loading loading-session" role="status">
+        <span class="pending-label"><span class="wallet-spinner" aria-hidden="true"></span>Opening Wallet…</span>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to open Wallet.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

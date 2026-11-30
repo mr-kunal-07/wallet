@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
@@ -7,7 +7,9 @@ import {
 } from 'firebase/auth'
 import { auth } from './firebase'
 import { signInEmail } from './identity'
-import { Engraving } from './Charts'
+import { PendingLabel } from './Loading'
+import { Engraving } from './Engraving'
+import { InstallWallet } from './InstallWallet'
 
 const authErrors = {
   'auth/email-already-in-use':
@@ -26,6 +28,9 @@ export function Login({ register = false, returnTo }) {
   const [visible, setVisible] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  useEffect(() => {
+    document.title = (register ? 'Create account' : 'Sign in') + ' · Wallet'
+  }, [register])
   async function submit(event) {
     event.preventDefault()
     if (busy) return
@@ -62,9 +67,10 @@ export function Login({ register = false, returnTo }) {
         </div>
         <div className="login-content">
           <h1 id="login-title">{register ? 'Create an account' : 'Sign in'}</h1>
-          <form onSubmit={submit}>
+          <form onSubmit={submit} aria-busy={busy}>
             <label htmlFor="identifier">User ID or email</label>
             <input
+              disabled={busy}
               id="identifier"
               name="identifier"
               autoComplete="username"
@@ -78,6 +84,7 @@ export function Login({ register = false, returnTo }) {
             <label htmlFor="password">Password</label>
             <div className="password-input">
               <input
+                disabled={busy}
                 id="password"
                 name="password"
                 type={visible ? 'text' : 'password'}
@@ -103,14 +110,21 @@ export function Login({ register = false, returnTo }) {
               </p>
             )}
             <button className="button primary wide" disabled={busy}>
-              {busy
-                ? 'Opening wallet…'
-                : register
-                  ? 'Create account'
-                  : 'Sign in'}
-              <ArrowRight size={18} />
+              {busy ? (
+                <PendingLabel>
+                  {register ? 'Creating account…' : 'Signing in…'}
+                </PendingLabel>
+              ) : register ? (
+                'Create account'
+              ) : (
+                'Sign in'
+              )}
+              {!busy && <ArrowRight size={18} />}
             </button>
           </form>
+          <span className="sr-status" role="status">
+            {busy ? (register ? 'Creating account…' : 'Signing in…') : ''}
+          </span>
           <div className="login-alternate">
             {register ? 'Already have an account?' : 'New to Wallet?'}{' '}
             <Link
@@ -120,6 +134,7 @@ export function Login({ register = false, returnTo }) {
               {register ? 'Sign in' : 'Create an account'}
             </Link>
           </div>
+          <InstallWallet />
         </div>
       </section>
     </main>

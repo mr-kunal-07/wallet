@@ -2,15 +2,16 @@ import { useId, useRef, useState } from 'react'
 import { Calculator } from 'lucide-react'
 import { preciseMoney } from './model'
 
-const operators = {
-  '+': { label: 'Add', run: (a, b) => a + b },
-  '−': { label: 'Subtract', run: (a, b) => a - b },
-  '×': { label: 'Multiply', run: (a, b) => a * b },
-  '÷': { label: 'Divide', run: (a, b) => a / b },
-}
-const decimal = /^(?:\d+(?:\.\d*)?|\.\d+)$/
+import { calculatePaise, maxPaise } from './amount'
 
-export function AmountInput({ amount, maximum = 99999999999 }) {
+const operators = {
+  '+': 'Add',
+  '−': 'Subtract',
+  '×': 'Multiply',
+  '÷': 'Divide',
+}
+
+export function AmountInput({ amount, maximum = maxPaise }) {
   const id = useId()
   const input = useRef(null)
   const toggle = useRef(null)
@@ -18,11 +19,14 @@ export function AmountInput({ amount, maximum = 99999999999 }) {
   const [left, setLeft] = useState('')
   const [right, setRight] = useState('')
   const [operator, setOperator] = useState('+')
-  const ready = decimal.test(left.trim()) && decimal.test(right.trim())
-  const result = ready
-    ? Math.round(operators[operator].run(Number(left), Number(right)) * 100)
-    : null
-  const valid = Number.isSafeInteger(result) && result > 0 && result <= maximum
+  const ready = left.trim() && right.trim()
+  const { value: result, error } = calculatePaise(
+    left,
+    right,
+    operator,
+    maximum,
+  )
+  const valid = result !== undefined
 
   function apply() {
     if (!valid) return
@@ -91,6 +95,7 @@ export function AmountInput({ amount, maximum = 99999999999 }) {
               First number
               <input
                 inputMode="decimal"
+                maxLength={32}
                 placeholder="0"
                 value={left}
                 onChange={(event) => setLeft(event.target.value)}
@@ -100,6 +105,7 @@ export function AmountInput({ amount, maximum = 99999999999 }) {
               Second number
               <input
                 inputMode="decimal"
+                maxLength={32}
                 placeholder="0"
                 value={right}
                 onChange={(event) => setRight(event.target.value)}
@@ -115,7 +121,7 @@ export function AmountInput({ amount, maximum = 99999999999 }) {
               <button
                 key={symbol}
                 type="button"
-                aria-label={item.label}
+                aria-label={item}
                 aria-pressed={operator === symbol}
                 onClick={() => setOperator(symbol)}
               >
@@ -138,8 +144,8 @@ export function AmountInput({ amount, maximum = 99999999999 }) {
           </div>
           {ready && !valid && (
             <p className="form-error">
-              {operator === '÷' && Number(right) === 0
-                ? 'Cannot divide by zero.'
+              {error !== 'range'
+                ? error
                 : 'Result must be between ₹0.01 and ' +
                   preciseMoney(maximum) +
                   '.'}

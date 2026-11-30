@@ -1,13 +1,7 @@
-import { useEffect, useState } from 'react'
-import {
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  onSnapshot,
-  updateDoc,
-} from 'firebase/firestore'
-import { db } from './firebase'
+import { useState } from 'react'
+import { entryRef } from './database'
+import { saveEntry } from './entries'
+import { readAmount } from './amount'
 import { dateLabel, localDate, preciseMoney } from './model'
 import { Empty, Modal } from './ui'
 import { AmountInput } from './AmountInput'
@@ -21,68 +15,38 @@ const kinds = {
   Other: 'Other',
 }
 
-export function Savings({ uid }) {
-  const [rows, setRows] = useState(null)
+export function Savings({ uid, rows, notify }) {
   const [kindFilter, setKindFilter] = useState('')
-  const [failure, setFailure] = useState('')
-  const [error, setError] = useState('')
   const [adding, setAdding] = useState(false)
-  const state = useSave(() => setAdding(false))
+  const state = useSave((action) => {
+    setAdding(false)
+    notify('Savings entry ' + action)
+  })
 
-  useEffect(
-    () =>
-      onSnapshot(
-        collection(db, 'walletUsers', uid, 'savings'),
-        (snapshot) =>
-          setRows(
-            snapshot.docs
-              .map((item) => ({ ...item.data(), id: item.id }))
-              .sort((a, b) => b.date.localeCompare(a.date)),
-          ),
-        () =>
-          setFailure(
-            'Could not load Savings from Firestore. Check your connection and live rules.',
-          ),
-      ),
-    [uid],
-  )
-
-  async function submit(event) {
+  function submit(event) {
     event.preventDefault()
-    if (state.busy || state.confirm) return
+    if (state.confirm) return
     const fields = new FormData(event.currentTarget)
-    const name = String(fields.get('name')).trim()
-    const amount = Math.round(Number(fields.get('amount')) * 100)
-    if (!name || !Number.isSafeInteger(amount) || amount <= 0) {
-      setError('Enter a name and a positive amount.')
-      return
-    }
-    setError('')
-    const value = {
-      name,
-      amount,
-      kind: String(fields.get('kind')),
-      date: String(fields.get('date')),
-    }
-    state.run(() =>
-      adding.id
-        ? updateDoc(doc(db, 'walletUsers', uid, 'savings', adding.id), value)
-        : addDoc(collection(db, 'walletUsers', uid, 'savings'), value),
-    )
+    state.run(() => {
+      const name = String(fields.get('name')).trim()
+      if (!name) throw new Error('Enter a name.')
+      return saveEntry(
+        entryRef(uid, 'savings', adding.id),
+        adding.id ? adding : null,
+        {
+          name,
+          amount: readAmount(fields),
+          kind: String(fields.get('kind')),
+          date: String(fields.get('date')),
+        },
+      )
+    })
   }
-
-  if (failure)
-    return (
-      <p role="alert" className="failure">
-        {failure}
-      </p>
-    )
-  if (!rows) return <p role="status">Loading Savings…</p>
   const shown = rows.filter((row) => !kindFilter || row.kind === kindFilter)
   return (
     <div className="udhari">
       <div className="panel ledger-summary">
-        <div>
+        <div className="tone-savings">
           <small>Total placed</small>
           <br />
           <strong>
@@ -92,7 +56,7 @@ export function Savings({ uid }) {
         <button
           className="button primary"
           onClick={() => {
-            setError('')
+            state.reset()
             setAdding({})
           }}
         >
@@ -131,16 +95,16 @@ export function Savings({ uid }) {
         <section className="panel udhari-record" key={row.id}>
           <div className="panel-top">
             <h2>{row.name}</h2>
-            <strong>{preciseMoney(row.amount)}</strong>
+            <strong className="tone-savings">{preciseMoney(row.amount)}</strong>
           </div>
           <p>
-            {kinds[row.kind]} · {dateLabel(row.date)}
+            {kinds[row.kind]} · {dateLabel(row.date, true)}
           </p>
           <button
             className="button secondary"
             aria-label={'Edit savings: ' + row.name}
             onClick={() => {
-              setError('')
+              state.reset()
               setAdding(row)
             }}
           >
@@ -151,8 +115,8 @@ export function Savings({ uid }) {
       {adding && (
         <Modal
           title={adding.id ? 'Edit savings' : 'Add savings'}
+          busy={state.busy}
           close={() => {
-            if (state.busy) return
             state.reset()
             setAdding(false)
           }}
@@ -189,17 +153,12 @@ export function Savings({ uid }) {
                 required
               />
             </label>
-            {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
-            )}
             <Actions
               state={state}
               edit={!!adding.id}
               label="savings entry"
               remove={() =>
-                deleteDoc(doc(db, 'walletUsers', uid, 'savings', adding.id))
+                saveEntry(entryRef(uid, 'savings', adding.id), adding, null)
               }
             />
           </form>

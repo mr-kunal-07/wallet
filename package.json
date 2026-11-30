@@ -6,6 +6,8 @@
   "scripts": {
     "start": "node scripts/start.mjs --open",
     "dev": "node scripts/start.mjs",
+    "test": "node --test tests/model.test.js",
+    "test:integration": "firebase emulators:exec --project demo-wallet-local --only auth,firestore \"playwright test\"",
     "build": "vite build",
     "preview": "vite preview",
     "dev:cloud": "vite --host 127.0.0.1 --port 5188 --strictPort",
@@ -25,6 +27,7 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@vitejs/plugin-react": "^6.3.0",
     "firebase-tools": "^15.37.0",
     "sass": "^1.108.2",

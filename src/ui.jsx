@@ -64,10 +64,10 @@ export function CategoryIcon({ category, type = 'expense' }) {
     </span>
   )
 }
-export function Modal({ title, close, children }) {
+export function Modal({ title, close, busy = false, children }) {
   const ref = useRef(null)
   const callback = useRef(close)
-  callback.current = close
+  callback.current = busy ? () => {} : close
   useEffect(() => {
     const dialog = ref.current
     dialog.showModal()
@@ -100,12 +100,15 @@ export function Modal({ title, close, children }) {
           type="button"
           className="icon-button"
           aria-label="Close dialog"
+          disabled={busy}
           onClick={close}
         >
           <X size={19} />
         </button>
       </div>
-      {children}
+      <fieldset className="dialog-body" disabled={busy}>
+        {children}
+      </fieldset>
     </dialog>
   )
 }

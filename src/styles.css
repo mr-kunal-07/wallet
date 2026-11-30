@@ -10,8 +10,13 @@
   --ink: #161616;
   --secondary: #525252;
   --line: #e0e0e0;
-  --green: #007d79;
-  --peach: #82cfff;
+  --positive: #00645f;
+  --negative: #a2191f;
+  --savings: #6929c4;
+  --expense-chart: #da1e28;
+  --positive-surface: #defbe6;
+  --negative-surface: #fff1f1;
+  --savings-surface: #f6f2ff;
 }
 body {
   margin: 0;
@@ -550,10 +555,10 @@ main {
 .bars i {
   width: min(13px, 32%);
   border-radius: 2px 2px 0 0;
-  background: var(--green);
+  background: var(--positive);
 }
 .bars i + i {
-  background: var(--peach);
+  background: var(--expense-chart);
 }
 .bar-group small {
   font-size: 10px;
@@ -648,7 +653,7 @@ main {
   font-variant-numeric: tabular-nums;
 }
 .tx-amount.income {
-  color: #087952;
+  color: var(--positive);
 }
 .udhari {
   display: grid;
@@ -799,11 +804,9 @@ main {
   color: #262626;
 }
 .empty p,
-.loading,
 .failure {
   font-size: 14px;
 }
-.loading,
 .failure {
   padding: 24px;
 }
@@ -1114,9 +1117,6 @@ form select {
   border-top: 1px solid var(--line);
   font-size: 14px;
   color: var(--secondary);
-}
-.session-loading {
-  padding: 32px;
 }
 .login-page {
   min-height: 100vh;
@@ -1487,6 +1487,12 @@ form select {
   flex-wrap: wrap;
   gap: 8px;
 }
+.udhari-settled {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--positive);
+}
 
 /* Native selects keep platform pickers and keyboard behavior. */
 form select,
@@ -1746,3 +1752,89 @@ form textarea[name='description'] {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.tone-positive {
+  --tone: var(--positive);
+  --tone-background: var(--positive-surface);
+  color: var(--tone);
+}
+.tone-negative {
+  --tone: var(--negative);
+  --tone-background: var(--negative-surface);
+  color: var(--tone);
+}
+.tone-savings {
+  --tone: var(--savings);
+  --tone-background: var(--savings-surface);
+  color: var(--tone);
+}
+.tone-neutral {
+  color: var(--secondary);
+}
+.tx-amount.expense {
+  color: var(--negative);
+}
+.month-stats > div {
+  background: var(--tone-background, white);
+}
+.ledger-summary > div[class*='tone-'] {
+  padding: 6px 8px;
+  background: var(--tone-background);
+}
+.ledger-summary > div[class*='tone-'] small {
+  color: var(--tone);
+}
+.ledger-row-heading strong {
+  background: var(--tone-background, #f4f4f4);
+  padding: 3px 6px;
+}
+.balance-foot .flow-icon.income {
+  color: #a7f0ba;
+}
+.balance-foot .flow-icon.expenses {
+  color: #ffd7d9;
+}
+
+.sync-status {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-inline-start: 3px solid var(--blue);
+  background: #edf5ff;
+  color: #243854;
+  font-size: 14px;
+}
+.udhari-record .panel-top {
+  flex-wrap: wrap;
+}
+.udhari-record h2 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+
+.dialog-body {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.install-wallet-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 0;
+  background: transparent;
+  color: #0043ce;
+  font-size: 14px;
+}
+.install-wallet-button:hover { text-decoration: underline; }
+.install-wallet p {
+  max-width: 40ch;
+  padding-bottom: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--secondary);
+}
+.dialog-body .install-wallet { margin-bottom: 8px; }

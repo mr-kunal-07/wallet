@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowDownLeft, ArrowUpRight, Trash2 } from 'lucide-react'
 import {
   categories,
@@ -7,36 +7,38 @@ import {
   localDate,
   monthLabel,
 } from './model'
+import { PendingLabel } from './Loading'
 import { Modal } from './ui'
 import { AmountInput } from './AmountInput'
 
+import { readAmount } from './amount'
+
 const message = (err) =>
   ({
+    unavailable: 'Firebase is unreachable. Reconnect and try again.',
     'permission-denied':
       'Firebase denied this change. Check your account and the deployed Firestore rules.',
   })[err.code] ||
   err.message ||
   'The change could not be saved. Please try again.'
-function readAmount(form) {
-  const value = Math.round(Number(form.get('amount')) * 100)
-  if (!Number.isSafeInteger(value) || value <= 0 || value > 99999999999)
-    throw new Error('Enter a positive amount up to ₹99,99,99,999.99.')
-  return value
-}
 export function useSave(close) {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(false)
+  const saving = useRef(false)
   async function run(action) {
+    if (saving.current) return
+    saving.current = true
     setBusy(true)
     setErr('')
     try {
       await action()
       setConfirm(false)
-      close()
+      close(confirm ? 'deleted' : 'saved')
     } catch (error) {
       setErr(message(error))
     } finally {
+      saving.current = false
       setBusy(false)
     }
   }
@@ -49,6 +51,13 @@ export function useSave(close) {
 export function Actions({ state, edit, remove, label }) {
   return (
     <>
+      <span className="sr-status" role="status">
+        {state.busy
+          ? state.confirm
+            ? 'Deleting entry…'
+            : 'Saving changes…'
+          : ''}
+      </span>
       {state.err && (
         <p className="form-error" role="alert">
           {state.err}
@@ -72,7 +81,11 @@ export function Actions({ state, edit, remove, label }) {
               disabled={state.busy}
               onClick={() => state.run(remove)}
             >
-              Delete {label}
+              {state.busy ? (
+                <PendingLabel>Deleting…</PendingLabel>
+              ) : (
+                'Delete ' + label
+              )}
             </button>
           </div>
         </div>
@@ -90,7 +103,11 @@ export function Actions({ state, edit, remove, label }) {
             </button>
           )}
           <button className="button primary" disabled={state.busy}>
-            {state.busy ? 'Saving…' : 'Save ' + label}
+            {state.busy ? (
+              <PendingLabel>Saving…</PendingLabel>
+            ) : (
+              'Save ' + label
+            )}
           </button>
         </div>
       )}
@@ -112,20 +129,26 @@ export function TransactionForm({ row, month, write, close }) {
     state.run(() => {
       const title = String(form.get('title')).trim()
       if (!title) throw new Error('Enter a description for the transaction.')
-      return write('transactions', row?.id || crypto.randomUUID(), {
-        title,
-        amount: readAmount(form),
-        date: String(form.get('date')),
-        type,
-        category,
-        createdAt: row?.createdAt ?? Date.now(),
-      })
+      return write(
+        'transactions',
+        row?.id || crypto.randomUUID(),
+        {
+          title,
+          amount: readAmount(form),
+          date: String(form.get('date')),
+          type,
+          category,
+          createdAt: row?.createdAt ?? Date.now(),
+        },
+        row,
+      )
     })
   }
   return (
     <Modal
       title={row ? 'Edit transaction' : 'Add transaction'}
-      close={() => !state.busy && close()}
+      busy={state.busy}
+      close={close}
     >
       <div className="segmented">
         <button
@@ -189,7 +212,7 @@ export function TransactionForm({ row, month, write, close }) {
         <Actions
           state={state}
           edit={!!row}
-          remove={() => write('transactions', row.id, null)}
+          remove={() => write('transactions', row.id, null, row)}
           label="transaction"
         />
       </form>
@@ -209,17 +232,23 @@ export function BudgetForm({ row, month, budgets, write, close }) {
     const form = new FormData(e.currentTarget)
     state.run(() => {
       const category = String(form.get('category'))
-      return write('budgets', month + '_' + category, {
-        month,
-        category,
-        amount: readAmount(form),
-      })
+      return write(
+        'budgets',
+        month + '_' + category,
+        {
+          month,
+          category,
+          amount: readAmount(form),
+        },
+        row,
+      )
     })
   }
   return (
     <Modal
       title={row ? 'Edit budget' : 'Add budget'}
-      close={() => !state.busy && close()}
+      busy={state.busy}
+      close={close}
     >
       <p className="dialog-intro">
         Set a spending limit for {monthLabel(month)}.
@@ -237,7 +266,7 @@ export function BudgetForm({ row, month, budgets, write, close }) {
         <Actions
           state={state}
           edit={!!row}
-          remove={() => write('budgets', row.id, null)}
+          remove={() => write('budgets', row.id, null, row)}
           label="budget"
         />
       </form>

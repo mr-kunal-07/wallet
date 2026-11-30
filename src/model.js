@@ -42,10 +42,11 @@ export const monthLabel = (month, style = 'long') =>
     month: style,
     year: 'numeric',
   })
-export const dateLabel = (date) =>
+export const dateLabel = (date, includeYear = false) =>
   new Date(date + 'T12:00:00').toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
+    year: includeYear ? 'numeric' : undefined,
   })
 export function totals(rows) {
   return rows.reduce(

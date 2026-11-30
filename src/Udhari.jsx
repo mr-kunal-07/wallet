@@ -1,151 +1,62 @@
-import { useEffect, useState } from 'react'
-import {
-  addDoc,
-  collection,
-  doc,
-  deleteDoc,
-  onSnapshot,
-  runTransaction,
-} from 'firebase/firestore'
-import { db } from './firebase'
+import { useState } from 'react'
+import { Check } from 'lucide-react'
+import { entryRef } from './database'
+import { recordRepayment, saveEntry } from './entries'
+import { readAmount, maxPaise } from './amount'
 import { dateLabel, localDate, preciseMoney } from './model'
 import { Empty, Modal } from './ui'
-import { Actions } from './Forms'
+import { Actions, useSave } from './Forms'
 import { AmountInput } from './AmountInput'
+import { PendingLabel } from './Loading'
 
-export function Udhari({ uid }) {
-  const [rows, setRows] = useState(null)
+export function Udhari({ uid, rows, notify }) {
   const [filter, setFilter] = useState('all')
-  const [failure, setFailure] = useState('')
-  const [entry, setEntry] = useState(null)
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [confirm, setConfirm] = useState(false)
-  const editing = entry?.mode === 'edit'
-  const repayment = entry?.mode === 'repay'
+  const [form, setForm] = useState(null)
+  const entry = form?.row
+  const editing = form?.mode === 'edit'
+  const repayment = form?.mode === 'repay'
+  const completing = form?.mode === 'complete'
+  const state = useSave((action) => {
+    setForm(null)
+    if (completing) notify('Udhari marked complete')
+    else notify(repayment ? 'Repayment recorded' : 'Udhari entry ' + action)
+  })
 
-  useEffect(
-    () =>
-      onSnapshot(
-        collection(db, 'walletUsers', uid, 'udhari'),
-        (snapshot) => {
-          setRows(
-            snapshot.docs
-              .map((item) => ({ ...item.data(), id: item.id }))
-              .sort((a, b) => b.date.localeCompare(a.date)),
-          )
-          setFailure('')
-        },
-        () =>
-          setFailure(
-            'Could not load Udhari from Firestore. Check your connection and live rules.',
-          ),
-      ),
-    [uid],
-  )
-
-  function open(value) {
-    setError('')
-    setConfirm(false)
-    setEntry(value)
+  function open(mode, row = {}) {
+    state.reset()
+    setForm({ mode, row, date: localDate() })
   }
 
-  async function submit(event) {
+  function submit(event) {
     event.preventDefault()
-    if (busy || confirm) return
+    if (state.confirm) return
     const fields = new FormData(event.currentTarget)
-    const amount = Math.round(Number(fields.get('amount')) * 100)
-    const date = String(fields.get('date'))
-    const description = String(fields.get('description') ?? '').trim()
-    const notes = description || entry.description ? { description } : {}
-    setBusy(true)
-    setError('')
-    try {
-      if (!Number.isSafeInteger(amount) || amount <= 0)
-        throw new Error('Enter a positive amount.')
-      if (entry.id) {
-        const ref = doc(db, 'walletUsers', uid, 'udhari', entry.id)
-        await runTransaction(db, async (transaction) => {
-          const snapshot = await transaction.get(ref)
-          if (!snapshot.exists())
-            throw new Error('This entry no longer exists.')
-          const current = snapshot.data()
-          if (editing) {
-            const name = String(fields.get('name')).trim()
-            const direction = String(fields.get('direction') ?? entry.direction)
-            const remaining = amount - (current.amount - current.remaining)
-            if (!name) throw new Error('Enter a name.')
-            if (remaining < 0)
-              throw new Error('Amount cannot be less than the total repaid.')
-            if (
-              current.repayments.length &&
-              (date !== current.date || direction !== current.direction)
-            )
-              throw new Error('Date and type are fixed after a repayment.')
-            transaction.update(ref, {
-              name,
-              ...notes,
-              direction,
-              date,
-              amount,
-              remaining,
-            })
-            return
-          }
-          if (amount > current.remaining)
-            throw new Error('Repayment exceeds the remaining balance.')
-          if (date < current.date)
-            throw new Error('Repayment cannot be dated before the entry.')
-          transaction.update(ref, {
-            remaining: current.remaining - amount,
-            repayments: [...current.repayments, { amount, date }],
-          })
-        })
-      } else {
-        const name = String(fields.get('name')).trim()
-        if (!name) throw new Error('Enter a name.')
-        await addDoc(collection(db, 'walletUsers', uid, 'udhari'), {
-          name,
-          ...notes,
-          direction: String(fields.get('direction')),
-          amount,
-          date,
-          remaining: amount,
-          repayments: [],
-        })
-      }
-      setEntry(null)
-    } catch (err) {
-      setError(
-        err.code === 'permission-denied'
-          ? 'Firestore denied the save. Check the live Udhari rules.'
-          : err.message,
-      )
-    } finally {
-      setBusy(false)
-    }
+    state.run(() => {
+      const amount = readAmount(fields, repayment ? entry.remaining : maxPaise)
+      const date = String(fields.get('date'))
+      const ref = entryRef(uid, 'udhari', entry.id)
+      if (repayment) return recordRepayment(ref, entry, amount, date)
+
+      const name = String(fields.get('name')).trim()
+      if (!name) throw new Error('Enter a name.')
+      const description = String(fields.get('description') ?? '').trim()
+      const remaining = amount - (editing ? entry.amount - entry.remaining : 0)
+      if (remaining < 0)
+        throw new Error('Amount cannot be less than the total repaid.')
+      return saveEntry(ref, editing ? entry : null, {
+        name,
+        amount,
+        date,
+        remaining,
+        direction: String(fields.get('direction') ?? entry.direction),
+        repayments: entry.repayments || [],
+        ...(description || entry.description !== undefined
+          ? { description }
+          : {}),
+      })
+    })
   }
 
-  async function remove(action) {
-    setBusy(true)
-    setError('')
-    try {
-      await action()
-      setEntry(null)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  if (failure)
-    return (
-      <p className="failure" role="alert">
-        {failure}
-      </p>
-    )
-  if (!rows) return <p role="status">Loading Udhari…</p>
   const shown = rows.filter(
     (row) =>
       filter === 'all' ||
@@ -156,7 +67,7 @@ export function Udhari({ uid }) {
   return (
     <div className="udhari">
       <div className="panel ledger-summary">
-        <div>
+        <div className="tone-positive">
           <small>To collect</small>
           <br />
           <strong>
@@ -169,7 +80,7 @@ export function Udhari({ uid }) {
             )}
           </strong>
         </div>
-        <div>
+        <div className="tone-negative">
           <small>To repay</small>
           <br />
           <strong>
@@ -182,7 +93,7 @@ export function Udhari({ uid }) {
             )}
           </strong>
         </div>
-        <button className="button primary" onClick={() => open({})}>
+        <button className="button primary" onClick={() => open('add')}>
           Add Udhari
         </button>
       </div>
@@ -216,15 +127,27 @@ export function Udhari({ uid }) {
         <section className="panel udhari-record" key={row.id}>
           <div className="panel-top">
             <h2>{row.name}</h2>
-            <strong>
-              {row.remaining
-                ? preciseMoney(row.remaining) + ' remaining'
-                : 'Settled'}
+            <strong
+              className={
+                row.remaining === 0
+                  ? 'udhari-settled'
+                  : row.direction === 'lent'
+                    ? 'tone-positive'
+                    : 'tone-negative'
+              }
+            >
+              {row.remaining === 0 ? (
+                <>
+                  <Check size={16} aria-hidden="true" /> Settled
+                </>
+              ) : (
+                preciseMoney(row.remaining) + ' remaining'
+              )}
             </strong>
           </div>
           <p>
             {row.direction === 'lent' ? 'Lent' : 'Borrowed'}{' '}
-            {preciseMoney(row.amount)} · {dateLabel(row.date)}
+            {preciseMoney(row.amount)} · {dateLabel(row.date, true)}
           </p>
           {row.description && (
             <p className="udhari-description">{row.description}</p>
@@ -238,7 +161,7 @@ export function Udhari({ uid }) {
               <ul aria-label="Repayment history">
                 {row.repayments.map((item, index) => (
                   <li key={index}>
-                    {dateLabel(item.date)} · {preciseMoney(item.amount)}
+                    {dateLabel(item.date, true)} · {preciseMoney(item.amount)}
                   </li>
                 ))}
               </ul>
@@ -248,22 +171,73 @@ export function Udhari({ uid }) {
             <button
               className="button secondary"
               aria-label={'Edit Udhari: ' + row.name}
-              onClick={() => open({ ...row, mode: 'edit' })}
+              onClick={() => open('edit', row)}
             >
               Edit
             </button>
             {row.remaining > 0 && (
-              <button
-                className="button secondary"
-                onClick={() => open({ ...row, mode: 'repay' })}
-              >
-                Record repayment
-              </button>
+              <>
+                <button
+                  className="button secondary"
+                  onClick={() => open('repay', row)}
+                >
+                  Record repayment
+                </button>
+                <button
+                  className="button secondary"
+                  onClick={() => open('complete', row)}
+                >
+                  <Check size={16} aria-hidden="true" /> Mark complete
+                </button>
+              </>
             )}
           </div>
         </section>
       ))}
-      {entry && (
+      {completing && (
+        <Modal
+          title="Mark Udhari complete?"
+          busy={state.busy}
+          close={() => setForm(null)}
+        >
+          <p className="dialog-intro">
+            Record <strong>{preciseMoney(entry.remaining)}</strong> as{' '}
+            {entry.direction === 'lent' ? 'received from' : 'paid to'}{' '}
+            <strong>{entry.name}</strong> on {dateLabel(form.date, true)}? This
+            settles the entry.
+          </p>
+          {state.err && (
+            <p className="form-error" role="alert">
+              {state.err}
+            </p>
+          )}
+          <div className="form-actions">
+            <button className="button secondary" onClick={() => setForm(null)}>
+              Cancel
+            </button>
+            <button
+              className="button primary"
+              onClick={() =>
+                state.run(() =>
+                  recordRepayment(
+                    entryRef(uid, 'udhari', entry.id),
+                    entry,
+                    entry.remaining,
+                    form.date,
+                  ),
+                )
+              }
+            >
+              {state.busy ? (
+                <PendingLabel>Saving…</PendingLabel>
+              ) : (
+                'Mark complete'
+              )}
+            </button>
+          </div>
+        </Modal>
+      )}
+      {entry && !completing && (
         <Modal
           title={
             editing
@@ -272,7 +246,8 @@ export function Udhari({ uid }) {
                 ? 'Record repayment'
                 : 'Add Udhari'
           }
-          close={() => !busy && setEntry(null)}
+          busy={state.busy}
+          close={() => setForm(null)}
         >
           <form onSubmit={submit}>
             {!repayment && (
@@ -310,7 +285,7 @@ export function Udhari({ uid }) {
               </>
             )}
             <AmountInput
-              maximum={repayment ? entry.remaining : 99999999999}
+              maximum={repayment ? entry.remaining : maxPaise}
               amount={editing ? entry.amount : undefined}
             />
             <label>
@@ -321,16 +296,16 @@ export function Udhari({ uid }) {
                 min={repayment ? entry.date : '1900-01-01'}
                 readOnly={editing && !!entry.repayments.length}
                 max={localDate()}
-                defaultValue={editing ? entry.date : localDate()}
+                defaultValue={editing ? entry.date : form.date}
                 required
               />
             </label>
             <Actions
-              state={{ err: error, busy, confirm, setConfirm, run: remove }}
+              state={state}
               edit={editing}
               label={repayment ? 'repayment' : 'Udhari entry'}
               remove={() =>
-                deleteDoc(doc(db, 'walletUsers', uid, 'udhari', entry.id))
+                saveEntry(entryRef(uid, 'udhari', entry.id), entry, null)
               }
             />
           </form>

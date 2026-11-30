@@ -1,35 +1,24 @@
 import { useEffect, useState } from 'react'
-import { onAuthStateChanged, signOut } from 'firebase/auth'
 import {
   collection,
-  getDoc,
-  deleteDoc,
   doc,
+  getDoc,
   onSnapshot,
+  orderBy,
+  query,
   setDoc,
+  where,
 } from 'firebase/firestore'
-import { auth, db } from './firebase'
+import { db } from './database'
 import { loginId } from './identity'
 
-const emptyWallet = { transactions: [], budgets: [] }
-export function useWallet() {
-  const [user, setUser] = useState(undefined)
-  const [snapshot, setSnapshot] = useState({ uid: null, data: emptyWallet })
-  const [failure, setFailure] = useState('')
+export function useProfile(user) {
   const [attempt, setAttempt] = useState(0)
-  useEffect(
-    () =>
-      onAuthStateChanged(auth, setUser, (err) => {
-        setUser(null)
-        setFailure(err.message)
-      }),
-    [],
-  )
+  const [failure, setFailure] = useState('')
+  const [retrying, setRetrying] = useState(false)
   useEffect(() => {
-    setFailure('')
-    if (!user) return
-    const seen = {}
     let active = true
+    setFailure('')
     const profile = doc(db, 'walletUsers', user.uid)
     getDoc(profile)
       .then((result) => {
@@ -37,52 +26,84 @@ export function useWallet() {
           return setDoc(profile, { loginId: loginId(user) }, { merge: true })
       })
       .catch(() => {
-        if (active)
-          setFailure(
-            'Firestore could not open your profile. Check the project rules and retry.',
-          )
+        if (active) setFailure('Wallet could not sync your account profile.')
       })
-    const unsubs = Object.keys(emptyWallet).map((key) =>
-      onSnapshot(
-        collection(db, 'walletUsers', user.uid, key),
-        (result) => {
-          if (!active) return
-          seen[key] = result.docs.map((item) => ({
-            id: item.id,
-            ...item.data(),
-          }))
-          if (seen.transactions && seen.budgets)
-            setSnapshot({ uid: user.uid, data: { ...seen } })
-        },
-        (error) => {
-          if (active)
-            setFailure(
+      .finally(() => {
+        if (active) setRetrying(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [user, attempt])
+  return {
+    failure,
+    retrying,
+    retry() {
+      setRetrying(true)
+      setAttempt((count) => count + 1)
+    },
+  }
+}
+
+const initial = { rows: [], failure: '', cached: false, awaitingServer: false }
+
+export function useEntries(uid, ledger, { field = 'date', min, max } = {}) {
+  const [attempt, setAttempt] = useState(0)
+  const [state, setState] = useState(null)
+  const key = JSON.stringify([uid, ledger, field, min, max, attempt])
+  useEffect(() => {
+    if (!ledger) return
+    let active = true
+    let confirmed = false
+    const constraints = []
+    if (min && min === max) {
+      constraints.push(where(field, '==', min))
+    } else {
+      if (min) constraints.push(where(field, '>=', min))
+      if (max) constraints.push(where(field, '<=', max))
+      constraints.push(orderBy(field, 'desc'))
+    }
+    const ref = query(
+      collection(db, 'walletUsers', uid, ledger),
+      ...constraints,
+    )
+    const unsubscribe = onSnapshot(
+      ref,
+      { includeMetadataChanges: true },
+      (snapshot) => {
+        if (!snapshot.metadata.fromCache) confirmed = true
+        if (active)
+          setState({
+            key,
+            rows: snapshot.docs.map((item) => ({
+              ...item.data(),
+              id: item.id,
+            })),
+            cached: snapshot.metadata.fromCache,
+            awaitingServer: !confirmed && snapshot.empty,
+            failure: '',
+          })
+      },
+      (error) => {
+        if (active)
+          setState({
+            ...initial,
+            key,
+            failure:
               error.code === 'permission-denied'
-                ? 'Firebase denied access to this wallet. The project owner can enable access using the Wallet Firestore rules in the project folder.'
-                : 'Wallet could not load your Firebase data. Check the connection and retry.',
-            )
-        },
-      ),
+                ? 'Firebase denied access to these records. Check your account and the Wallet rules.'
+                : 'Wallet could not load these records. Check your connection and retry.',
+          })
+      },
     )
     return () => {
       active = false
-      unsubs.forEach((unsubscribe) => unsubscribe())
+      unsubscribe()
     }
-  }, [user, attempt])
-  async function write(key, id, value) {
-    if (!user || auth.currentUser?.uid !== user.uid)
-      throw new Error('Sign in to save changes.')
-    const ref = doc(db, 'walletUsers', user.uid, key, id)
-    if (value) await setDoc(ref, value)
-    else await deleteDoc(ref)
-  }
+  }, [uid, ledger, field, min, max, key])
   return {
-    user,
-    data: user && snapshot.uid === user.uid ? snapshot.data : emptyWallet,
-    loading: user === undefined || (!!user && snapshot.uid !== user.uid),
-    failure,
-    retry: () => setAttempt((value) => value + 1),
-    write,
-    logout: () => signOut(auth),
+    ...(state?.key === key ? state : initial),
+    loading: Boolean(ledger) && state?.key !== key,
+    retry: () => setAttempt((count) => count + 1),
   }
 }
