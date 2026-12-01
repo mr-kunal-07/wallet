@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
 
 test('install prompt survives navigation and is consumed once', async ({
   page,
@@ -46,4 +48,71 @@ test('offline launch recovers a protected deep link when the connection returns'
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
   await expect(page).toHaveURL(/\/login$/)
+})
+
+test('versioned assets are reused and API responses stay out of Cache Storage', async ({
+  page,
+  context,
+}) => {
+  const worker = await readFile(
+    new URL('../../public/wallet-sw.js', import.meta.url),
+    'utf8',
+  )
+  const hits = new Map()
+  const asset = '/assets/wallet-abcdefgh.js'
+  const privateAsset = '/assets/private-abcdefgh.js'
+  const data = '/walletUsers/test/transactions'
+  const server = createServer((request, response) => {
+    hits.set(request.url, (hits.get(request.url) ?? 0) + 1)
+    if (request.url === '/wallet-sw.js') {
+      response.setHeader('Content-Type', 'text/javascript')
+      response.end(worker)
+    } else if (request.url === asset || request.url === privateAsset) {
+      response.setHeader('Content-Type', 'text/javascript')
+      if (request.url === privateAsset)
+        response.setHeader('Cache-Control', 'private, no-store')
+      response.end('export default 42')
+    } else if (request.url === data) {
+      response.setHeader('Content-Type', 'application/json')
+      response.end('[]')
+    } else {
+      response.setHeader('Content-Type', 'text/html')
+      response.end(
+        '<!doctype html><title>Wallet test</title><script>navigator.serviceWorker.register("/wallet-sw.js")</script>',
+      )
+    }
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  try {
+    await page.goto('http://127.0.0.1:' + server.address().port)
+    await page.waitForFunction(() =>
+      Boolean(navigator.serviceWorker.controller),
+    )
+    await page.evaluate(
+      async (paths) => {
+        for (const path of paths) await (await fetch(path)).text()
+      },
+      [asset, privateAsset, data, asset, privateAsset, data],
+    )
+    expect(hits.get(asset)).toBe(1)
+    expect(hits.get(privateAsset)).toBe(2)
+    expect(hits.get(data)).toBe(2)
+    expect(
+      await page.evaluate(async () => {
+        const cache = await caches.open('wallet-static-v1')
+        return (await cache.keys()).map(
+          (request) => new URL(request.url).pathname,
+        )
+      }),
+    ).toEqual([asset])
+    await context.setOffline(true)
+    expect(
+      await page.evaluate(async (path) => (await fetch(path)).text(), asset),
+    ).toBe('export default 42')
+  } finally {
+    await context.setOffline(false)
+    await new Promise((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    )
+  }
 })
