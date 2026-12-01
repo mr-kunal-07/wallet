@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { loginId } from './identity'
 import { Button } from '@carbon/react'
@@ -50,6 +50,17 @@ const navs = {
 }
 const emptyRows = []
 const ledgerPageSize = 50
+
+function subscribeToConnection(callback) {
+  window.addEventListener('online', callback)
+  window.addEventListener('offline', callback)
+  return () => {
+    window.removeEventListener('online', callback)
+    window.removeEventListener('offline', callback)
+  }
+}
+
+const isOnline = () => navigator.onLine
 
 function BudgetCards({ budgets, expenses, edit }) {
   return (
@@ -235,6 +246,7 @@ function Transactions({ rows, flow, edit }) {
   )
 }
 export default function WalletScreen({ user, logout, page }) {
+  const online = useSyncExternalStore(subscribeToConnection, isOnline)
   const [month, setMonth] = useState(currentMonth)
   const [dialog, setDialog] = useState(null)
   const [logoutError, setLogoutError] = useState('')
@@ -315,15 +327,17 @@ export default function WalletScreen({ user, logout, page }) {
     more:
       hasMore || (ledgerPage && primary.paging && ledgerSize > ledgerPageSize),
     pending: primary.paging,
+    disabled: !online,
     load: () => setLedgerWindow({ page, size: ledgerSize + ledgerPageSize }),
   }
   const budgets = limits.rows
   const loading = primary.loading || limits.loading
   const awaitingServer = primary.awaitingServer || limits.awaitingServer
   const failure = primary.failure || limits.failure
+  const refreshFailure = primary.refreshFailure || limits.refreshFailure
   function retry() {
-    if (primary.failure) primary.retry()
-    if (limits.failure) limits.retry()
+    if (primary.failure || primary.refreshFailure) primary.retry()
+    if (limits.failure || limits.refreshFailure) limits.retry()
   }
   const { rows, expenses, balance, points } = useMemo(
     () => summarizeTransactions(transactions, month),
@@ -468,15 +482,21 @@ export default function WalletScreen({ user, logout, page }) {
             </button>
           </div>
         )}
+        {!failure && refreshFailure && (
+          <div className="sync-status" role="status">
+            Showing last synced data. Wallet couldn’t refresh.
+            <button className="button secondary" onClick={retry}>
+              Retry
+            </button>
+          </div>
+        )}
         {!failure &&
           !loading &&
           !awaitingServer &&
-          (primary.cached || limits.cached) && (
-            <p role="status" className="sync-status">
-              <PendingLabel>
-                Connecting to Firebase. Showing cached data until sync
-                completes.
-              </PendingLabel>
+          !refreshFailure &&
+          !online && (
+            <p className="sync-status" role="status">
+              Offline. Showing last synced data.
             </p>
           )}
         {failure ? (
@@ -486,6 +506,10 @@ export default function WalletScreen({ user, logout, page }) {
               Retry
             </button>
           </div>
+        ) : (loading || awaitingServer) && !online ? (
+          <p className="sync-status" role="status">
+            Connect to the internet to load {views[page].toLowerCase()}.
+          </p>
         ) : loading || awaitingServer ? (
           <LoadingState
             layout="ledger"
@@ -527,7 +551,8 @@ export default function WalletScreen({ user, logout, page }) {
                 delayed={
                   !!(
                     (older.error && !older.needsIndex) ||
-                    legacyHistory.failure
+                    legacyHistory.failure ||
+                    legacyHistory.refreshFailure
                   )
                 }
                 flow={flow}

@@ -196,7 +196,7 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
       {paging.more && (
         <button
           className="button secondary"
-          disabled={paging.pending}
+          disabled={paging.pending || paging.disabled}
           onClick={paging.load}
         >
           {paging.pending ? 'Loading more…' : 'Load more entries'}

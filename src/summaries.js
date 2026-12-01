@@ -8,6 +8,7 @@ import {
   where,
 } from 'firebase/firestore'
 import { db } from './database'
+import { remember, useWalletCache } from './walletCache'
 
 async function readSummary(uid, ledger, before) {
   const entries = collection(db, 'walletUsers', uid, ledger)
@@ -54,8 +55,9 @@ export function useServerSummary(
   { before, revision, on = true } = {},
 ) {
   const [state, setState] = useState(null)
-  const key = JSON.stringify([uid, ledger, before])
-  const current = state?.key === key ? state : null
+  const cache = useWalletCache()
+  const key = JSON.stringify(['summary', uid, ledger, before])
+  const current = state?.key === key ? state : ledger ? cache.get(key) : null
   const needsIndex = current?.error === 'failed-precondition' && !!before
 
   useEffect(() => {
@@ -63,18 +65,25 @@ export function useServerSummary(
     let active = true
     let running = false
     async function refresh() {
-      if (running || !active) return
+      if (running || !active || !navigator.onLine) return
       running = true
       try {
         const totals = await readSummary(uid, ledger, before)
-        if (active) setState({ key, totals })
+        if (active) {
+          const result = { key, totals }
+          remember(cache, key, result)
+          setState(result)
+        }
       } catch (error) {
-        if (active)
-          setState((previous) => ({
+        if (active) {
+          const denied = error.code === 'permission-denied'
+          if (denied) cache.clear()
+          setState({
             key,
-            totals: previous?.key === key ? previous.totals : undefined,
+            totals: denied ? undefined : cache.get(key)?.totals,
             error: error.code || 'unknown',
-          }))
+          })
+        }
       } finally {
         running = false
       }
@@ -92,6 +101,6 @@ export function useServerSummary(
       document.removeEventListener('visibilitychange', refreshVisible)
       window.removeEventListener('online', refreshVisible)
     }
-  }, [uid, ledger, before, revision, on, key, needsIndex])
+  }, [uid, ledger, before, revision, on, key, needsIndex, cache])
   return { totals: current?.totals, error: current?.error, needsIndex }
 }

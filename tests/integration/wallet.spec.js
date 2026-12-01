@@ -265,3 +265,56 @@ test('monthly filters, historical balance and budget progress use the correct re
   await button('Delete budget').click()
   await expect(page.getByText('Plan your spending')).toBeVisible()
 })
+
+test('revisiting tabs retains populated and empty views while Firestore reconnects', async ({
+  page,
+  context,
+}) => {
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const nav = page.getByRole('navigation', { name: 'Main navigation' })
+  await page.goto('/register')
+  await page
+    .getByLabel('User ID or email')
+    .fill('cache-' + crypto.randomUUID().slice(0, 8))
+  await page
+    .getByLabel('Password', { exact: true })
+    .fill('emulator-only-password')
+  await button('Create account').click()
+  await expect(page.locator('.balance-value')).toContainText('0.00', {
+    timeout: 20_000,
+  })
+  await nav.getByText('Transactions').click()
+  await button('Add transaction').click()
+  await page.getByLabel('Amount (₹)').fill('7.25')
+  await page.getByLabel('Description').fill('Cached groceries')
+  await button('Save transaction').click()
+  const entry = page.getByRole('button', { name: /Edit Cached groceries/ })
+  await expect(entry).toBeVisible()
+  await nav.getByText('Udhari').click()
+  await expect(page.getByText('No udhari records')).toBeVisible()
+  await nav.getByText('Overview').click()
+  await expect(page.locator('.balance-value')).toContainText('7.25')
+
+  await context.setOffline(true)
+  try {
+    await nav.getByText('Transactions').click()
+    await expect(entry).toBeVisible()
+    await expect(
+      page.getByText('Offline. Showing last synced data.'),
+    ).toBeVisible()
+    await expect(page.locator('.loading-ledger')).toHaveCount(0)
+    await nav.getByText('Udhari').click()
+    await expect(page.getByText('No udhari records')).toBeVisible()
+    await expect(page.locator('.loading-ledger')).toHaveCount(0)
+    await nav.getByText('Overview').click()
+    await expect(page.locator('.balance-value')).toContainText('7.25')
+    await expect(page.getByText('Loading balance…')).toHaveCount(0)
+    await nav.getByText('Savings').click()
+    await expect(
+      page.getByText('Connect to the internet to load savings.'),
+    ).toBeVisible()
+  } finally {
+    await context.setOffline(false)
+  }
+  await expect(page.getByText('No savings entries')).toBeVisible()
+})

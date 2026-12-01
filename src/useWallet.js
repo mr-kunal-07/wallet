@@ -12,12 +12,16 @@ import {
 } from 'firebase/firestore'
 import { db } from './database'
 import { loginId } from './identity'
+import { remember, useWalletCache } from './walletCache'
 
 export function useProfile(user) {
   const [attempt, setAttempt] = useState(0)
   const [failure, setFailure] = useState('')
   const [retrying, setRetrying] = useState(false)
+  const cache = useWalletCache()
   useEffect(() => {
+    const key = 'profile:' + user.uid
+    if (cache.has(key) && attempt === 0) return
     let active = true
     setFailure('')
     const profile = doc(db, 'walletUsers', user.uid)
@@ -25,6 +29,9 @@ export function useProfile(user) {
       .then((result) => {
         if (active && !result.exists())
           return setDoc(profile, { loginId: loginId(user) }, { merge: true })
+      })
+      .then(() => {
+        if (active) remember(cache, key, true)
       })
       .catch(() => {
         if (active) setFailure('Wallet could not sync your account profile.')
@@ -35,7 +42,7 @@ export function useProfile(user) {
     return () => {
       active = false
     }
-  }, [user, attempt])
+  }, [user, attempt, cache])
   return {
     failure,
     retrying,
@@ -55,8 +62,19 @@ export function useEntries(
 ) {
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState(null)
+  const cache = useWalletCache()
   const scope = JSON.stringify([uid, ledger, field, min, max, attempt])
   const key = JSON.stringify([scope, size])
+  const cacheKey = JSON.stringify([
+    'entries',
+    uid,
+    ledger,
+    field,
+    min,
+    max,
+    size,
+  ])
+  const saved = ledger ? cache.get(cacheKey) : undefined
   useEffect(() => {
     if (!ledger) return
     let active = true
@@ -82,7 +100,7 @@ export function useEntries(
         if (!active) return
         if (!snapshot.metadata.fromCache) confirmed = true
         const cached = snapshot.metadata.fromCache
-        const awaitingServer = !confirmed && snapshot.empty
+        const awaitingServer = !confirmed
         const changes = snapshot.docChanges()
         let { rows } = current
         if (changes.length) {
@@ -114,35 +132,54 @@ export function useEntries(
           failure: '',
         }
         current = next
+        if (!cached) {
+          remember(cache, cacheKey, { rows, size })
+          setState(next)
+          return
+        }
+        const confirmedResult = cache.get(cacheKey)
+        if (confirmedResult) {
+          setState({ ...next, ...confirmedResult, awaitingServer: false })
+          return
+        }
         setState((previous) =>
-          cached && previous?.scope === scope && previous.key !== key
-            ? previous
-            : next,
+          previous?.scope === scope && previous.key !== key ? previous : next,
         )
       },
       (error) => {
-        if (active)
+        if (active) {
+          const denied = error.code === 'permission-denied'
+          if (denied) cache.clear()
+          const last = denied ? undefined : cache.get(cacheKey)
+          const failure = denied
+            ? 'Firebase denied access to these records. Check your account and the Wallet rules.'
+            : 'Wallet could not load these records. Check your connection and retry.'
           setState({
             ...initial,
+            ...last,
             scope,
             key,
-            failure:
-              error.code === 'permission-denied'
-                ? 'Firebase denied access to these records. Check your account and the Wallet rules.'
-                : 'Wallet could not load these records. Check your connection and retry.',
+            failure: last ? '' : failure,
+            refreshFailure: last ? failure : '',
           })
+        }
       },
     )
     return () => {
       active = false
       unsubscribe()
     }
-  }, [uid, ledger, field, min, max, size, scope, key])
+  }, [uid, ledger, field, min, max, size, scope, key, cache, cacheKey])
   const sameScope = state?.scope === scope
+  const displayed = sameScope
+    ? state
+    : saved
+      ? { ...initial, ...saved, cached: true }
+      : initial
   return {
-    ...(sameScope ? state : initial),
-    loading: Boolean(ledger) && !sameScope,
-    paging: sameScope && (state.key !== key || state.cached),
+    ...displayed,
+    loading: Boolean(ledger) && !sameScope && !saved,
+    paging: sameScope && state.key !== key,
     retry: () => setAttempt((count) => count + 1),
   }
 }
