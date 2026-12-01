@@ -15,13 +15,18 @@ export const incomeCategories = {
 }
 export const categories = (type) =>
   type === 'income' ? incomeCategories : expenseCategories
-export const money = (paise, digits = 0) =>
-  new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(paise / 100)
+const moneyFormatters = new Map()
+export function money(paise, digits = 0) {
+  if (!moneyFormatters.has(digits)) {
+    moneyFormatters.set(digits, new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }))
+  }
+  return moneyFormatters.get(digits).format(paise / 100)
+}
 export const preciseMoney = (value) => money(value, value % 100 ? 2 : 0)
 export const localDate = (date = new Date()) =>
   [
@@ -56,4 +61,28 @@ export function totals(rows) {
     },
     { income: 0, expense: 0 },
   )
+}
+
+export function summarizeTransactions(transactions, month) {
+  const rows = []
+  const expenses = {}
+  const months = new Map(Array.from({ length: 6 }, (_, index) => {
+    const key = offsetMonth(month, index - 5)
+    return [key, { key, income: 0, expense: 0 }]
+  }))
+  let balance = 0
+  for (const row of transactions) {
+    const key = row.date.slice(0, 7)
+    const point = months.get(key)
+    if (point) point[row.type] += row.amount
+    if (key <= month) balance += row.type === 'income' ? row.amount : -row.amount
+    if (key !== month) continue
+    rows.push(row)
+    if (row.type === 'expense')
+      expenses[row.category] = (expenses[row.category] ?? 0) + row.amount
+  }
+  rows.sort((a, b) =>
+    b.date.localeCompare(a.date) || b.createdAt - a.createdAt || b.id.localeCompare(a.id),
+  )
+  return { rows, expenses, balance, points: Array.from(months.values()) }
 }

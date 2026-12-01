@@ -6,9 +6,7 @@ import {
   monthDate,
   monthLabel,
   money,
-  offsetMonth,
   preciseMoney,
-  totals,
 } from './model'
 import { Empty, MoneyFlow } from './ui'
 
@@ -39,15 +37,8 @@ function shortAxis(paise) {
   if (rs >= 1000) return Number((rs / 1000).toFixed(1)) + 'k'
   return Number(rs.toFixed(2)).toString()
 }
-export function CashFlow({ transactions, month }) {
+export function CashFlow({ points }) {
   const [active, setActive] = useState(null)
-  const points = Array.from({ length: 6 }, (_, i) => {
-    const key = offsetMonth(month, i - 5)
-    return {
-      key,
-      ...totals(transactions.filter((row) => row.date.startsWith(key))),
-    }
-  })
   const highest = Math.max(100, ...points.flatMap((p) => [p.income, p.expense]))
   const unit = 10 ** Math.floor(Math.log10(highest))
   const cap = Math.ceil(highest / (unit * 0.5)) * unit * 0.5
@@ -128,16 +119,12 @@ export function CashFlow({ transactions, month }) {
     </section>
   )
 }
-export function Spending({ rows }) {
+export function Spending({ expenses }) {
   const groups = Object.entries(expenseCategories)
     .map(([name, style]) => ({
       name,
       color: style.color,
-      value: rows.reduce(
-        (sum, r) =>
-          sum + (r.type === 'expense' && r.category === name ? r.amount : 0),
-        0,
-      ),
+      value: expenses[name] ?? 0,
     }))
     .filter((g) => g.value)
     .sort((a, b) => b.value - a.value)

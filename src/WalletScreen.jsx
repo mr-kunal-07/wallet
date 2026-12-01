@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { loginId } from './identity'
 import { Button } from '@carbon/react'
@@ -21,9 +21,8 @@ import { routes } from './routes'
 import {
   currentMonth,
   expenseCategories,
-  offsetMonth,
   preciseMoney,
-  totals,
+  summarizeTransactions,
 } from './model'
 import { Balance, CashFlow, Spending } from './Charts'
 import { BudgetForm, TransactionForm } from './Forms'
@@ -46,13 +45,13 @@ const navs = {
   savings: PiggyBank,
   udhari: HandCoins,
 }
-function BudgetCards({ budgets, rows, edit }) {
+const emptyRows = []
+
+function BudgetCards({ budgets, expenses, edit }) {
   return (
     <div className="budget-grid">
       {budgets.map((b) => {
-        const spent = rows
-          .filter((r) => r.type === 'expense' && r.category === b.category)
-          .reduce((s, r) => s + r.amount, 0)
+        const spent = expenses[b.category] ?? 0
         const percent = Math.round((spent / b.amount) * 100)
         return (
           <button
@@ -94,8 +93,7 @@ function BudgetCards({ budgets, rows, edit }) {
     </div>
   )
 }
-function MonthStats({ rows }) {
-  const { income, expense } = totals(rows)
+function MonthStats({ flow: { income, expense } }) {
   return (
     <dl className="month-stats">
       <div className="tone-positive">
@@ -122,27 +120,29 @@ function MonthStats({ rows }) {
   )
 }
 
-function Transactions({ rows, edit }) {
+function Transactions({ rows, flow, edit }) {
   const [query, setQuery] = useState('')
   const [type, setType] = useState('all')
   const [category, setCategory] = useState('')
   const [sort, setSort] = useState('newest')
-  const categories = [...new Set(rows.map((row) => row.category))].sort()
+  const categories = useMemo(() => [...new Set(rows.map((row) => row.category))].sort(), [rows])
   const activeCategory = categories.includes(category) ? category : ''
-  const filtered = !!(query.trim() || type !== 'all' || activeCategory)
-  const shown = rows.filter(
-    (r) =>
-      (type === 'all' || r.type === type) &&
-      (!activeCategory || r.category === activeCategory) &&
-      (r.title + ' ' + r.category)
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  )
-  if (sort === 'largest') shown.sort((a, b) => b.amount - a.amount)
-  if (sort === 'oldest') shown.reverse()
+  const search = query.trim().toLowerCase()
+  const filtered = !!(search || type !== 'all' || activeCategory)
+  const shown = useMemo(() => {
+    if (!filtered && sort === 'newest') return rows
+    const results = rows.filter((row) =>
+      (type === 'all' || row.type === type) &&
+      (!activeCategory || row.category === activeCategory) &&
+      (!search || (row.title + ' ' + row.category).toLowerCase().includes(search)),
+    )
+    if (sort === 'largest') results.sort((a, b) => b.amount - a.amount)
+    if (sort === 'oldest') results.reverse()
+    return results
+  }, [rows, filtered, type, activeCategory, search, sort])
   return (
     <div className="transaction-workspace">
-      <MonthStats rows={rows} />
+      <MonthStats flow={flow} />
       <section className="panel detailed" aria-label="Transaction history">
         <div className="table-tools transaction-search">
           <div className="search-input">
@@ -259,7 +259,7 @@ export default function WalletScreen({ user, logout, page }) {
       max: month,
     },
   )
-  const transactions = ledgerPage ? [] : primary.rows
+  const transactions = ledgerPage ? emptyRows : primary.rows
   const budgets = limits.rows
   const loading = primary.loading || limits.loading
   const awaitingServer = primary.awaitingServer || limits.awaitingServer
@@ -268,25 +268,14 @@ export default function WalletScreen({ user, logout, page }) {
     if (primary.failure) primary.retry()
     if (limits.failure) limits.retry()
   }
-  const rows = transactions
-    .filter((r) => r.date.startsWith(month))
-    .sort(
-      (a, b) =>
-        b.date.localeCompare(a.date) ||
-        b.createdAt - a.createdAt ||
-        b.id.localeCompare(a.id),
-    )
-  const budgetRows = budgets
-    .filter((b) => b.month === month)
-    .sort((a, b) => a.category.localeCompare(b.category))
-  const cumulative = totals(
-    transactions.filter((r) => r.date.slice(0, 7) <= month),
+  const { rows, expenses, balance, points } = useMemo(
+    () => summarizeTransactions(transactions, month), [transactions, month],
   )
-  const flow = totals(rows)
-  const previousMonth = offsetMonth(month, -1)
-  const previousExpenses = totals(
-    transactions.filter((row) => row.date.startsWith(previousMonth)),
-  ).expense
+  const budgetRows = useMemo(
+    () => [...budgets].sort((a, b) => a.category.localeCompare(b.category)), [budgets],
+  )
+  const flow = points[5]
+  const previousExpenses = points[4].expense
   const transaction = (row) => setDialog({ kind: 'transaction', row })
   const budget = (row) => setDialog({ kind: 'budget', row })
   const close = () => setDialog(null)
@@ -459,7 +448,7 @@ export default function WalletScreen({ user, logout, page }) {
                   Transactions <Arrow size={15} />
                 </Link>
               </div>
-              <MonthStats rows={rows} />
+              <MonthStats flow={flow} />
               <div className="dashboard-actions">
                 <p>
                   Previous month’s expenses:{' '}
@@ -474,10 +463,7 @@ export default function WalletScreen({ user, logout, page }) {
               </div>
             </section>
             <div className="overview-grid">
-              <Balance
-                balance={cumulative.income - cumulative.expense}
-                flow={flow}
-              />
+              <Balance balance={balance} flow={flow} />
               <section className="panel recent">
                 <div className="panel-top">
                   <h2>Recent transactions</h2>
@@ -494,8 +480,8 @@ export default function WalletScreen({ user, logout, page }) {
                   </Empty>
                 )}
               </section>
-              <CashFlow transactions={transactions} month={month} />
-              <Spending rows={rows} />
+              <CashFlow points={points} />
+              <Spending expenses={expenses} />
             </div>
             {budgetRows.length > 0 && (
               <section className="overview-budgets">
@@ -508,20 +494,20 @@ export default function WalletScreen({ user, logout, page }) {
                 </div>
                 <BudgetCards
                   budgets={budgetRows.slice(0, 3)}
-                  rows={rows}
+                  expenses={expenses}
                   edit={budget}
                 />
               </section>
             )}
           </>
         ) : page === 'transactions' ? (
-          <Transactions rows={rows} edit={transaction} />
+          <Transactions rows={rows} flow={flow} edit={transaction} />
         ) : page === 'udhari' ? (
           <Udhari uid={uid} rows={primary.rows} notify={setNotice} />
         ) : page === 'savings' ? (
           <Savings uid={uid} rows={primary.rows} notify={setNotice} />
         ) : budgetRows.length ? (
-          <BudgetCards budgets={budgetRows} rows={rows} edit={budget} />
+          <BudgetCards budgets={budgetRows} expenses={expenses} edit={budget} />
         ) : (
           <section className="panel">
             <Empty title="Plan your spending">
