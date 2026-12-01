@@ -55,6 +55,7 @@ export function useEntries(uid, ledger, { field = 'date', min, max } = {}) {
     if (!ledger) return
     let active = true
     let confirmed = false
+    let current = initial
     const constraints = []
     if (min && min === max) {
       constraints.push(where(field, '==', min))
@@ -71,18 +72,28 @@ export function useEntries(uid, ledger, { field = 'date', min, max } = {}) {
       ref,
       { includeMetadataChanges: true },
       (snapshot) => {
+        if (!active) return
         if (!snapshot.metadata.fromCache) confirmed = true
-        if (active)
-          setState({
-            key,
-            rows: snapshot.docs.map((item) => ({
-              ...item.data(),
-              id: item.id,
-            })),
-            cached: snapshot.metadata.fromCache,
-            awaitingServer: !confirmed && snapshot.empty,
-            failure: '',
-          })
+        const cached = snapshot.metadata.fromCache
+        const awaitingServer = !confirmed && snapshot.empty
+        const changes = snapshot.docChanges()
+        let { rows } = current
+        if (changes.length) {
+          if (current === initial) {
+            rows = snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }))
+          } else {
+            rows = [...rows]
+            for (const { doc, oldIndex, newIndex } of changes) {
+              if (oldIndex !== -1) rows.splice(oldIndex, 1)
+              if (newIndex !== -1)
+                rows.splice(newIndex, 0, { ...doc.data(), id: doc.id })
+            }
+          }
+        }
+        if (current.key === key && rows === current.rows &&
+            cached === current.cached && awaitingServer === current.awaitingServer) return
+        current = { key, rows, cached, awaitingServer, failure: '' }
+        setState(current)
       },
       (error) => {
         if (active)
