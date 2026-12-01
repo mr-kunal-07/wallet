@@ -4,7 +4,7 @@ Open **Start Wallet.cmd** to launch the app in your browser at <http://localhost
 
 ## Your wallet
 
-Select **Install Wallet** on the sign-in page or in **Your account** to install the web app. Installation works from localhost on this PC or from an HTTPS deployment on a phone. The service worker caches versioned JavaScript, CSS and fonts. Firebase records use Firestore's in-memory cache. On a connection failure, the installed app offers a retry screen. Opening balances and saving ledger entries requires a connection to Firebase.
+Select **Download Wallet** on Overview or **Install Wallet** on the sign-in page or in **Your account** to install the web app. Installation works from localhost on this PC or from an HTTPS deployment on a phone. The service worker caches versioned JavaScript, CSS and fonts. Firebase records use Firestore's in-memory cache. On a connection failure, the installed app offers a retry screen. Opening balances and saving ledger entries requires a connection to Firebase.
 
 Open `/login` to sign in using your user ID or email. User IDs use the internal Firebase email alias `<user-id>@wallet-id.invalid`. Email-based accounts continue to use their original sign-in address. New wallets start at ₹0 with an empty transaction history. Mobile navigation provides direct access to Overview, Transactions, Savings and Udhari. Existing monthly budgets remain available at `/budgets`. All amounts are stored in integer paise.
 

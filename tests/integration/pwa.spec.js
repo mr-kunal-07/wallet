@@ -33,6 +33,47 @@ test('install prompt survives navigation and is consumed once', async ({
   await expect(button).toHaveCount(0)
 })
 
+test('Download Wallet opens PWA installation from the mobile dashboard', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.addInitScript(() => {
+    window.addEventListener('beforeinstallprompt', (event) => {
+      if (event.isTrusted) event.stopImmediatePropagation()
+    })
+  })
+  await page.goto('/register')
+  await page
+    .getByLabel('User ID or email')
+    .fill('install-' + crypto.randomUUID().slice(0, 8))
+  await page
+    .getByLabel('Password', { exact: true })
+    .fill('emulator-only-password')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+  const download = page.getByRole('button', { name: 'Download Wallet' })
+  await download.click()
+  const help = page.getByRole('dialog', { name: 'Install Wallet' })
+  await expect(help).toContainText('install icon')
+  await page.keyboard.press('Escape')
+  await expect(help).toHaveCount(0)
+
+  await page.evaluate(() => {
+    window.promptCalls = 0
+    const event = new Event('beforeinstallprompt', { cancelable: true })
+    event.prompt = async () => {
+      window.promptCalls++
+    }
+    event.userChoice = Promise.resolve({ outcome: 'accepted' })
+    window.dispatchEvent(event)
+  })
+  await download.click()
+  expect(await page.evaluate(() => window.promptCalls)).toBe(1)
+  await expect(help).toHaveCount(0)
+  await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')))
+  await expect(download).toHaveCount(0)
+})
+
 test('offline launch recovers a protected deep link when the connection returns', async ({
   page,
   context,

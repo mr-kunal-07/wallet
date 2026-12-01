@@ -48,6 +48,7 @@ for (const width of [360, 1280]) {
       await expect(transaction).toContainText('12.34')
       const nav = page.getByRole('navigation', { name: 'Main navigation' })
       await nav.getByText('Overview').click()
+      await expect(button('Download Wallet')).toBeVisible()
       await expect(
         page.getByRole('region', { name: 'Monthly snapshot' }),
       ).toContainText('12.34')

@@ -237,6 +237,28 @@ main {
   font-size: 13px;
   margin-top: 4px;
 }
+.overview-header {
+  flex-wrap: wrap;
+}
+.overview-header .heading-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.dashboard-install .dashboard-install-button {
+  gap: 6px;
+  padding-inline: 10px;
+  color: #0043ce;
+  border-color: #a6c8ff;
+}
+.dashboard-install .dashboard-install-button:hover {
+  background: #edf5ff;
+}
+.dashboard-install-help {
+  margin-bottom: 0;
+}
 .header-actions,
 .form-actions {
   display: flex;

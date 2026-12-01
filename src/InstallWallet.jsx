@@ -1,5 +1,6 @@
 import { useId, useState, useSyncExternalStore } from 'react'
 import { Download } from 'lucide-react'
+import { Modal } from './ui'
 
 const standalone = window.matchMedia('(display-mode: standalone)')
 const changes = new EventTarget()
@@ -54,7 +55,7 @@ function installHelp() {
   return 'Open Wallet in Edge or Chrome and select the install icon in the address bar when available.'
 }
 
-export function InstallWallet() {
+export function InstallWallet({ dashboard = false }) {
   const mode = useSyncExternalStore(subscribe, installMode)
   const [showHelp, setShowHelp] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -82,19 +83,33 @@ export function InstallWallet() {
   }
 
   return (
-    <div className="install-wallet">
+    <div className={dashboard ? 'dashboard-install' : 'install-wallet'}>
       <button
         type="button"
-        className="install-wallet-button"
+        className={
+          dashboard
+            ? 'button secondary dashboard-install-button'
+            : 'install-wallet-button'
+        }
         onClick={install}
         disabled={busy}
-        aria-expanded={mode === 'manual' ? showHelp : undefined}
-        aria-controls={showHelp ? helpId : undefined}
+        aria-haspopup={dashboard && mode === 'manual' ? 'dialog' : undefined}
+        aria-expanded={!dashboard && mode === 'manual' ? showHelp : undefined}
+        aria-controls={!dashboard && showHelp ? helpId : undefined}
       >
         <Download size={16} aria-hidden="true" />
-        {busy ? 'Opening installer…' : 'Install Wallet'}
+        {busy
+          ? 'Opening installer…'
+          : dashboard
+            ? 'Download Wallet'
+            : 'Install Wallet'}
       </button>
-      {showHelp && (
+      {showHelp && dashboard && (
+        <Modal title="Install Wallet" close={() => setShowHelp(false)}>
+          <p className="dialog-intro dashboard-install-help">{installHelp()}</p>
+        </Modal>
+      )}
+      {showHelp && !dashboard && (
         <p id={helpId} role="status">
           {installHelp()}
         </p>

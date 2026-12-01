@@ -428,10 +428,13 @@ export default function WalletScreen({ user, logout, page }) {
         </div>
       </aside>
       <main id="main-content" tabIndex={-1}>
-        <header className="page-header">
+        <header
+          className={overview ? 'page-header overview-header' : 'page-header'}
+        >
           <div>
             <div className="heading-title">
               <h1>{views[page]}</h1>
+              {overview && <InstallWallet dashboard />}
             </div>
             <p>
               {page === 'overview'
