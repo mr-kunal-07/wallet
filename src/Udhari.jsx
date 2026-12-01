@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Check } from 'lucide-react'
 import { entryRef } from './database'
 import { recordRepayment, saveEntry } from './entries'
@@ -9,7 +9,7 @@ import { Actions, useSave } from './Forms'
 import { AmountInput } from './AmountInput'
 import { PendingLabel } from './Loading'
 
-export function Udhari({ uid, rows, notify }) {
+export function Udhari({ uid, rows, notify, fullTotals, paging }) {
   const [filter, setFilter] = useState('all')
   const [form, setForm] = useState(null)
   const entry = form?.row
@@ -64,39 +64,36 @@ export function Udhari({ uid, rows, notify }) {
         ? row.remaining === 0
         : row.direction === filter && row.remaining > 0),
   )
+  const loadedTotals = useMemo(() => {
+    const result = { lent: 0, borrowed: 0 }
+    for (const row of rows) result[row.direction] += row.remaining
+    return result
+  }, [rows])
+  const balances = fullTotals ? fullTotals.totals : loadedTotals
   return (
     <div className="udhari">
       <div className="panel ledger-summary">
         <div className="tone-positive">
           <small>To collect</small>
           <br />
-          <strong>
-            {preciseMoney(
-              rows.reduce(
-                (sum, row) =>
-                  sum + (row.direction === 'lent' ? row.remaining : 0),
-                0,
-              ),
-            )}
-          </strong>
+          <strong>{balances ? preciseMoney(balances.lent) : '—'}</strong>
         </div>
         <div className="tone-negative">
           <small>To repay</small>
           <br />
-          <strong>
-            {preciseMoney(
-              rows.reduce(
-                (sum, row) =>
-                  sum + (row.direction === 'borrowed' ? row.remaining : 0),
-                0,
-              ),
-            )}
-          </strong>
+          <strong>{balances ? preciseMoney(balances.borrowed) : '—'}</strong>
         </div>
         <button className="button primary" onClick={() => open('add')}>
           Add Udhari
         </button>
       </div>
+      {fullTotals && (fullTotals.error || !balances) && (
+        <p role="status">
+          {fullTotals.error
+            ? 'Live totals are temporarily unavailable.'
+            : 'Loading totals…'}
+        </p>
+      )}
       {rows.length > 0 && (
         <label className="ledger-filter">
           Show
@@ -113,7 +110,9 @@ export function Udhari({ uid, rows, notify }) {
       )}
       {rows.length > 0 && !shown.length && (
         <p role="status" className="panel ledger-empty">
-          No entries match this filter.
+          {paging.more
+            ? 'No matching entries in the loaded records.'
+            : 'No entries match this filter.'}
         </p>
       )}
       {rows.length === 0 && (
@@ -194,6 +193,15 @@ export function Udhari({ uid, rows, notify }) {
           </div>
         </section>
       ))}
+      {paging.more && (
+        <button
+          className="button secondary"
+          disabled={paging.pending}
+          onClick={paging.load}
+        >
+          {paging.pending ? 'Loading more…' : 'Load more entries'}
+        </button>
+      )}
       {completing && (
         <Modal
           title="Mark Udhari complete?"

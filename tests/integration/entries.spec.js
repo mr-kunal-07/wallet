@@ -13,8 +13,10 @@ import {
   setDoc,
   deleteDoc,
   terminate,
+  writeBatch,
 } from 'firebase/firestore'
 import { recordRepayment, saveEntry } from '../../src/entries.js'
+import { currentMonth, offsetMonth } from '../../src/model.js'
 
 test('Firestore isolates each ledger and protects competing edits and repayments', async () => {
   const clients = []
@@ -131,5 +133,108 @@ test('Firestore isolates each ledger and protects competing edits and repayments
       await terminate(db)
       await deleteApp(app)
     }
+  }
+})
+
+test('paginated ledgers retain full totals and Overview includes older history', async ({
+  page,
+}) => {
+  test.setTimeout(90_000)
+  const user = 'pages-' + crypto.randomUUID().slice(0, 8)
+  const email = user + '@wallet-id.invalid'
+  const password = 'emulator-only-password'
+  const app = initializeApp(
+    { apiKey: 'demo-key', projectId: 'demo-wallet-local' },
+    user,
+  )
+  const auth = getAuth(app)
+  connectAuthEmulator(auth, 'http://127.0.0.1:9198', { disableWarnings: true })
+  const db = getFirestore(app)
+  connectFirestoreEmulator(db, '127.0.0.1', 8188)
+  try {
+    const { user: account } = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password,
+    )
+    const path = ['walletUsers', account.uid]
+    const month = currentMonth()
+    const recent = month + '-01'
+    const old = offsetMonth(month, -12) + '-01'
+    const batch = writeBatch(db)
+    for (let i = 0; i < 51; i++) {
+      const date = i === 0 ? old : recent
+      batch.set(doc(db, ...path, 'savings', String(i)), {
+        name: 'Saving ' + i,
+        amount: 100,
+        date,
+        kind: 'FD',
+      })
+      batch.set(doc(db, ...path, 'udhari', String(i)), {
+        name: 'Udhari ' + i,
+        amount: 100,
+        remaining: 100,
+        date,
+        direction: i === 0 ? 'borrowed' : 'lent',
+        repayments: [],
+      })
+    }
+    for (const [type, date, amount, category] of [
+      ['income', old, 50000, 'Salary'],
+      ['expense', old, 15000, 'Dining'],
+      ['expense', recent, 5000, 'Groceries'],
+    ]) {
+      batch.set(doc(db, ...path, 'transactions', date + type), {
+        title: type,
+        amount,
+        date,
+        category,
+        type,
+        createdAt: 1,
+      })
+    }
+    await batch.commit()
+    await page.goto('/login')
+    await page.getByLabel('User ID or email').fill(user)
+    await page.getByLabel('Password', { exact: true }).fill(password)
+    await page.getByRole('button', { name: 'Sign in' }).click()
+    await expect(page.locator('.balance-value')).toContainText('300.00', {
+      timeout: 20_000,
+    })
+    await expect(
+      page.getByRole('region', { name: 'Monthly snapshot' }),
+    ).toContainText('₹50')
+    await page.goto('/savings')
+    await expect(page.locator('.udhari-record')).toHaveCount(50)
+    await expect(page.locator('.ledger-summary strong')).toHaveText('₹51')
+    await page.getByRole('button', { name: 'Load more entries' }).click()
+    await expect(page.locator('.udhari-record')).toHaveCount(51)
+    await expect(
+      page.getByRole('heading', { name: 'Saving 0', exact: true }),
+    ).toBeVisible()
+    await page.goto('/udhari')
+    await expect(page.locator('.udhari-record')).toHaveCount(50)
+    await expect(page.locator('.ledger-summary strong')).toHaveText([
+      '₹50',
+      '₹1',
+    ])
+    await recordRepayment(
+      doc(db, ...path, 'udhari', '1'),
+      {
+        name: 'Udhari 1',
+        amount: 100,
+        date: recent,
+        direction: 'lent',
+      },
+      100,
+      recent,
+    )
+    await expect(page.locator('.ledger-summary strong')).toHaveText([
+      '₹49',
+      '₹1',
+    ])
+  } finally {
+    await terminate(db)
+    await deleteApp(app)
   }
 })

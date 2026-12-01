@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { entryRef } from './database'
 import { saveEntry } from './entries'
 import { readAmount } from './amount'
@@ -15,7 +15,7 @@ const kinds = {
   Other: 'Other',
 }
 
-export function Savings({ uid, rows, notify }) {
+export function Savings({ uid, rows, notify, fullTotals, paging }) {
   const [kindFilter, setKindFilter] = useState('')
   const [adding, setAdding] = useState(false)
   const state = useSave((action) => {
@@ -43,15 +43,18 @@ export function Savings({ uid, rows, notify }) {
     })
   }
   const shown = rows.filter((row) => !kindFilter || row.kind === kindFilter)
+  const loadedTotal = useMemo(
+    () => rows.reduce((sum, row) => sum + row.amount, 0),
+    [rows],
+  )
+  const total = fullTotals ? fullTotals.totals?.total : loadedTotal
   return (
     <div className="udhari">
       <div className="panel ledger-summary">
         <div className="tone-savings">
           <small>Total placed</small>
           <br />
-          <strong>
-            {preciseMoney(rows.reduce((sum, row) => sum + row.amount, 0))}
-          </strong>
+          <strong>{total == null ? '—' : preciseMoney(total)}</strong>
         </div>
         <button
           className="button primary"
@@ -63,6 +66,13 @@ export function Savings({ uid, rows, notify }) {
           Add savings
         </button>
       </div>
+      {fullTotals && (fullTotals.error || total == null) && (
+        <p role="status">
+          {fullTotals.error
+            ? 'Live totals are temporarily unavailable.'
+            : 'Loading totals…'}
+        </p>
+      )}
       {rows.length > 0 && (
         <label className="ledger-filter">
           Type
@@ -81,7 +91,9 @@ export function Savings({ uid, rows, notify }) {
       )}
       {rows.length > 0 && !shown.length && (
         <p role="status" className="panel ledger-empty">
-          No savings of this type.
+          {paging.more
+            ? 'No savings of this type in the loaded records.'
+            : 'No savings of this type.'}
         </p>
       )}
       {!rows.length && (
@@ -112,6 +124,15 @@ export function Savings({ uid, rows, notify }) {
           </button>
         </section>
       ))}
+      {paging.more && (
+        <button
+          className="button secondary"
+          disabled={paging.pending}
+          onClick={paging.load}
+        >
+          {paging.pending ? 'Loading more…' : 'Load more entries'}
+        </button>
+      )}
       {adding && (
         <Modal
           title={adding.id ? 'Edit savings' : 'Add savings'}

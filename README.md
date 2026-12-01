@@ -34,4 +34,6 @@ Run `npm test` for currency, date and configuration checks. With JDK 21 on PATH,
 
 Production builds require the four Firebase web settings in `.env.example`. Serve the contents of `dist` over HTTPS and configure the host to serve `index.html` for application routes. Use an authorized Firebase Auth domain. The GitHub checks workflow builds with dummy settings to validate compilation. Build again with the target project's settings for a release.
 
-Ledger changes require a connection to Firebase. If another session changes an entry during an edit, close and reopen the form to review the latest values. Repayments use the current remaining balance. The overview reads historical transactions through the selected month to calculate the cumulative balance. The transaction list reads only its selected month.
+Ledger changes require a connection to Firebase. If another session changes an entry during an edit, close and reopen the form to review the latest values. Repayments use the current remaining balance.
+
+The overview listens to the latest six months and uses Firestore sums for the earlier balance. Apply the composite indexes in `firestore.indexes.json` to enable the historical aggregation in production. While an index builds, the overview queries older records directly. The transaction list reads its selected month. Savings and Udhari load 50 records at a time, apply filters to the loaded records and show full-ledger totals. Server totals refresh when relevant live records change, when Wallet returns to the foreground and every minute while it is visible.

@@ -3,6 +3,7 @@ import {
   collection,
   doc,
   getDoc,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -47,10 +48,15 @@ export function useProfile(user) {
 
 const initial = { rows: [], failure: '', cached: false, awaitingServer: false }
 
-export function useEntries(uid, ledger, { field = 'date', min, max } = {}) {
+export function useEntries(
+  uid,
+  ledger,
+  { field = 'date', min, max, size } = {},
+) {
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState(null)
-  const key = JSON.stringify([uid, ledger, field, min, max, attempt])
+  const scope = JSON.stringify([uid, ledger, field, min, max, attempt])
+  const key = JSON.stringify([scope, size])
   useEffect(() => {
     if (!ledger) return
     let active = true
@@ -64,6 +70,7 @@ export function useEntries(uid, ledger, { field = 'date', min, max } = {}) {
       if (max) constraints.push(where(field, '<=', max))
       constraints.push(orderBy(field, 'desc'))
     }
+    if (size) constraints.push(limit(size))
     const ref = query(
       collection(db, 'walletUsers', uid, ledger),
       ...constraints,
@@ -90,15 +97,34 @@ export function useEntries(uid, ledger, { field = 'date', min, max } = {}) {
             }
           }
         }
-        if (current.key === key && rows === current.rows &&
-            cached === current.cached && awaitingServer === current.awaitingServer) return
-        current = { key, rows, cached, awaitingServer, failure: '' }
-        setState(current)
+        if (
+          current.key === key &&
+          rows === current.rows &&
+          cached === current.cached &&
+          awaitingServer === current.awaitingServer
+        )
+          return
+        const next = {
+          scope,
+          key,
+          rows,
+          cached,
+          awaitingServer,
+          size,
+          failure: '',
+        }
+        current = next
+        setState((previous) =>
+          cached && previous?.scope === scope && previous.key !== key
+            ? previous
+            : next,
+        )
       },
       (error) => {
         if (active)
           setState({
             ...initial,
+            scope,
             key,
             failure:
               error.code === 'permission-denied'
@@ -111,10 +137,12 @@ export function useEntries(uid, ledger, { field = 'date', min, max } = {}) {
       active = false
       unsubscribe()
     }
-  }, [uid, ledger, field, min, max, key])
+  }, [uid, ledger, field, min, max, size, scope, key])
+  const sameScope = state?.scope === scope
   return {
-    ...(state?.key === key ? state : initial),
-    loading: Boolean(ledger) && state?.key !== key,
+    ...(sameScope ? state : initial),
+    loading: Boolean(ledger) && !sameScope,
+    paging: sameScope && (state.key !== key || state.cached),
     retry: () => setAttempt((count) => count + 1),
   }
 }

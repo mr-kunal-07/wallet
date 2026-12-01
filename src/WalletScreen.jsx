@@ -21,8 +21,10 @@ import { routes } from './routes'
 import {
   currentMonth,
   expenseCategories,
+  offsetMonth,
   preciseMoney,
   summarizeTransactions,
+  totals,
 } from './model'
 import { Balance, CashFlow, Spending } from './Charts'
 import { BudgetForm, TransactionForm } from './Forms'
@@ -31,6 +33,7 @@ import { LoadingState, PendingLabel } from './Loading'
 import { Udhari } from './Udhari'
 import { Savings } from './Savings'
 import { InstallWallet } from './InstallWallet'
+import { useServerSummary } from './summaries'
 
 const views = {
   overview: 'Overview',
@@ -46,6 +49,7 @@ const navs = {
   udhari: HandCoins,
 }
 const emptyRows = []
+const ledgerPageSize = 50
 
 function BudgetCards({ budgets, expenses, edit }) {
   return (
@@ -125,16 +129,21 @@ function Transactions({ rows, flow, edit }) {
   const [type, setType] = useState('all')
   const [category, setCategory] = useState('')
   const [sort, setSort] = useState('newest')
-  const categories = useMemo(() => [...new Set(rows.map((row) => row.category))].sort(), [rows])
+  const categories = useMemo(
+    () => [...new Set(rows.map((row) => row.category))].sort(),
+    [rows],
+  )
   const activeCategory = categories.includes(category) ? category : ''
   const search = query.trim().toLowerCase()
   const filtered = !!(search || type !== 'all' || activeCategory)
   const shown = useMemo(() => {
     if (!filtered && sort === 'newest') return rows
-    const results = rows.filter((row) =>
-      (type === 'all' || row.type === type) &&
-      (!activeCategory || row.category === activeCategory) &&
-      (!search || (row.title + ' ' + row.category).toLowerCase().includes(search)),
+    const results = rows.filter(
+      (row) =>
+        (type === 'all' || row.type === type) &&
+        (!activeCategory || row.category === activeCategory) &&
+        (!search ||
+          (row.title + ' ' + row.category).toLowerCase().includes(search)),
     )
     if (sort === 'largest') results.sort((a, b) => b.amount - a.amount)
     if (sort === 'oldest') results.reverse()
@@ -231,6 +240,7 @@ export default function WalletScreen({ user, logout, page }) {
   const [logoutError, setLogoutError] = useState('')
   const [signingOut, setSigningOut] = useState(false)
   const [notice, setNotice] = useState('')
+  const [ledgerWindow, setLedgerWindow] = useState(null)
   useEffect(() => {
     setDialog(null)
     document.title = views[page] + ' · Wallet'
@@ -246,9 +256,18 @@ export default function WalletScreen({ user, logout, page }) {
   const profile = useProfile(user)
   const monthly = page === 'transactions' || page === 'budgets'
   const ledgerPage = page === 'udhari' || page === 'savings'
+  const ledgerSize =
+    ledgerWindow?.page === page ? ledgerWindow.size : ledgerPageSize
+  const overview = page === 'overview'
+  const firstChartMonth = overview ? offsetMonth(month, -5) : null
   const primary = useEntries(uid, ledgerPage ? page : 'transactions', {
-    min: monthly ? month + '-01' : undefined,
+    min: monthly
+      ? month + '-01'
+      : firstChartMonth
+        ? firstChartMonth + '-01'
+        : undefined,
     max: ledgerPage ? undefined : month + '-31',
+    size: ledgerPage ? ledgerSize + 1 : undefined,
   })
   const limits = useEntries(
     uid,
@@ -260,6 +279,44 @@ export default function WalletScreen({ user, logout, page }) {
     },
   )
   const transactions = ledgerPage ? emptyRows : primary.rows
+  const older = useServerSummary(uid, overview ? 'transactions' : null, {
+    before: firstChartMonth ? firstChartMonth + '-01' : undefined,
+    revision: primary.cached ? undefined : primary.rows,
+  })
+  const legacyHistory = useEntries(
+    uid,
+    overview && older.needsIndex ? 'transactions' : null,
+    {
+      max: overview ? offsetMonth(month, -6) + '-31' : undefined,
+    },
+  )
+  const olderTotals = useMemo(
+    () => totals(legacyHistory.rows),
+    [legacyHistory.rows],
+  )
+  const prior = older.needsIndex
+    ? !legacyHistory.loading &&
+      !legacyHistory.awaitingServer &&
+      !legacyHistory.failure
+      ? olderTotals
+      : null
+    : older.totals
+  const loadedSize = primary.size ? primary.size - 1 : ledgerSize
+  const hasMore = ledgerPage && primary.rows.length > loadedSize
+  const ledgerTotals = useServerSummary(uid, ledgerPage ? page : null, {
+    on: hasMore,
+    revision: primary.cached ? undefined : primary.rows,
+  })
+  const ledgerRows = useMemo(
+    () => (ledgerPage ? primary.rows.slice(0, loadedSize) : emptyRows),
+    [ledgerPage, primary.rows, loadedSize],
+  )
+  const paging = {
+    more:
+      hasMore || (ledgerPage && primary.paging && ledgerSize > ledgerPageSize),
+    pending: primary.paging,
+    load: () => setLedgerWindow({ page, size: ledgerSize + ledgerPageSize }),
+  }
   const budgets = limits.rows
   const loading = primary.loading || limits.loading
   const awaitingServer = primary.awaitingServer || limits.awaitingServer
@@ -269,10 +326,12 @@ export default function WalletScreen({ user, logout, page }) {
     if (limits.failure) limits.retry()
   }
   const { rows, expenses, balance, points } = useMemo(
-    () => summarizeTransactions(transactions, month), [transactions, month],
+    () => summarizeTransactions(transactions, month),
+    [transactions, month],
   )
   const budgetRows = useMemo(
-    () => [...budgets].sort((a, b) => a.category.localeCompare(b.category)), [budgets],
+    () => [...budgets].sort((a, b) => a.category.localeCompare(b.category)),
+    [budgets],
   )
   const flow = points[5]
   const previousExpenses = points[4].expense
@@ -463,7 +522,16 @@ export default function WalletScreen({ user, logout, page }) {
               </div>
             </section>
             <div className="overview-grid">
-              <Balance balance={balance} flow={flow} />
+              <Balance
+                balance={prior ? balance + prior.income - prior.expense : null}
+                delayed={
+                  !!(
+                    (older.error && !older.needsIndex) ||
+                    legacyHistory.failure
+                  )
+                }
+                flow={flow}
+              />
               <section className="panel recent">
                 <div className="panel-top">
                   <h2>Recent transactions</h2>
@@ -503,9 +571,21 @@ export default function WalletScreen({ user, logout, page }) {
         ) : page === 'transactions' ? (
           <Transactions rows={rows} flow={flow} edit={transaction} />
         ) : page === 'udhari' ? (
-          <Udhari uid={uid} rows={primary.rows} notify={setNotice} />
+          <Udhari
+            uid={uid}
+            rows={ledgerRows}
+            notify={setNotice}
+            paging={paging}
+            fullTotals={hasMore ? ledgerTotals : null}
+          />
         ) : page === 'savings' ? (
-          <Savings uid={uid} rows={primary.rows} notify={setNotice} />
+          <Savings
+            uid={uid}
+            rows={ledgerRows}
+            notify={setNotice}
+            paging={paging}
+            fullTotals={hasMore ? ledgerTotals : null}
+          />
         ) : budgetRows.length ? (
           <BudgetCards budgets={budgetRows} expenses={expenses} edit={budget} />
         ) : (

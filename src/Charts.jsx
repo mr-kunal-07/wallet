@@ -10,8 +10,9 @@ import {
 } from './model'
 import { Empty, MoneyFlow } from './ui'
 
-export function Balance({ balance, flow }) {
-  const [integer, decimal] = money(balance, 2).split('.')
+export function Balance({ balance, delayed, flow }) {
+  const [integer, decimal] =
+    balance === null ? [] : money(balance, 2).split('.')
   return (
     <section className="balance-card">
       <Engraving />
@@ -19,10 +20,19 @@ export function Balance({ balance, flow }) {
         <div className="balance-label">
           <Wallet size={17} strokeWidth={1.7} /> Total balance
         </div>
-        <div className="balance-value">
-          {integer}
-          <span>.{decimal}</span>
-        </div>
+        {balance === null ? (
+          <p role="status">
+            {delayed ? 'Balance unavailable' : 'Loading balance…'}
+          </p>
+        ) : (
+          <div className="balance-value">
+            {integer}
+            <span>.{decimal}</span>
+          </div>
+        )}
+        {balance !== null && delayed && (
+          <p role="status">Showing last confirmed historical balance</p>
+        )}
       </div>
       <div className="balance-foot">
         <MoneyFlow type="Income" value={flow.income} />
