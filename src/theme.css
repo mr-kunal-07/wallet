@@ -1,0 +1,285 @@
+:root {
+  color-scheme: light;
+  --wallet-canvas: #f4f4f4;
+  --wallet-surface: #fff;
+  --wallet-subtle: #f4f4f4;
+  --wallet-hover: #edf5ff;
+  --wallet-selected: #edf5ff;
+  --wallet-border: #e0e0e0;
+  --wallet-link: #0043ce;
+  --wallet-focus: #0f62fe;
+  --wallet-action: #0f62fe;
+  --wallet-action-hover: #0353e9;
+  --wallet-focus-border: #8d8d8d;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--wallet-control-size);
+  height: var(--wallet-control-size);
+  padding: 0;
+  border: 1px solid var(--wallet-border);
+  background: var(--wallet-surface);
+  color: var(--wallet-link);
+}
+.theme-toggle:hover {
+  background: var(--wallet-hover);
+}
+.theme-toggle:focus-visible {
+  outline-color: var(--wallet-focus);
+  outline-offset: -2px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --wallet-canvas: #16181f;
+  --wallet-surface: #20242e;
+  --wallet-subtle: #292e3a;
+  --wallet-hover: #30394a;
+  --wallet-border: #424958;
+  --wallet-link: #a9c9ff;
+  --wallet-focus: #a6c8ff;
+  --wallet-action: #2865d4;
+  --wallet-action-hover: #1f55b8;
+  --wallet-focus-border: #717b8d;
+  --wallet-selected: #293b59;
+  --blue: var(--wallet-focus);
+  --ink: #f0f3f9;
+  --secondary: #b9c2d0;
+  --line: var(--wallet-border);
+  --positive: #80ddc4;
+  --negative: #ffb3b7;
+  --savings: #d8baff;
+  --expense-chart: #f68b97;
+  --positive-surface: #203b35;
+  --negative-surface: #44282e;
+  --savings-surface: #382d4b;
+  --skeleton-fill: #303747;
+  --skeleton-highlight: #485366;
+  --cds-background: var(--wallet-canvas);
+  --cds-layer: var(--wallet-surface);
+  --cds-text-primary: var(--ink);
+  --cds-text-secondary: var(--secondary);
+  --cds-focus: var(--wallet-focus);
+  color: var(--ink);
+  background: var(--wallet-canvas);
+}
+
+[data-theme='dark'] :is(
+  .panel,
+  .budget-card,
+  .month-pop,
+  .month-grid button,
+  .this-month,
+  .tx-row,
+  .donut > div,
+  dialog,
+  .button.secondary,
+  .login-card,
+  .calculator-operands input,
+  .calculator-operators button,
+  .skeleton-session,
+  .skip-link
+) {
+  background: var(--wallet-surface);
+}
+[data-theme='dark'] .skeleton-donut::after,
+[data-theme='dark'] .skeleton-card.skeleton-balance {
+  background: var(--wallet-surface);
+}
+[data-theme='dark'] .login-page {
+  background: var(--wallet-canvas);
+}
+[data-theme='dark'] :is(
+  .panel,
+  .budget-card,
+  .button.secondary,
+  .tx-row,
+  .login-card
+) {
+  border-color: var(--wallet-border);
+}
+[data-theme='dark'] .savings-toolbar {
+  border-block-start-color: var(--savings);
+}
+[data-theme='dark'] .ledger-summary {
+  border-block-start-color: var(--wallet-focus);
+}
+[data-theme='dark'] .month-stats > div,
+[data-theme='dark'] .ledger-row-heading strong {
+  background: var(--tone-background, var(--wallet-surface));
+}
+
+[data-theme='dark'] :is(
+  .legend,
+  .axis,
+  .bar-group small,
+  .tx-title small,
+  .tx-category,
+  .tx-date,
+  .tx-table .tx-head,
+  .donut small,
+  .spend-list small,
+  .budget-numbers small,
+  .budget-caption,
+  .budget-title > svg,
+  .empty,
+  .muted-icon,
+  form label
+) {
+  color: var(--secondary);
+}
+[data-theme='dark'] .empty strong {
+  color: var(--ink);
+}
+[data-theme='dark'] :is(
+  .text-link,
+  .this-month,
+  .login-alternate a,
+  .install-wallet-button,
+  .dashboard-install .dashboard-install-button,
+  .savings-edit
+) {
+  color: var(--wallet-link);
+}
+[data-theme='dark'] :is(
+  .tx-row,
+  .button.secondary,
+  .icon-button,
+  .month-grid button,
+  .this-month,
+  .bar-group,
+  .dashboard-install .dashboard-install-button
+):hover {
+  background: var(--wallet-hover);
+}
+[data-theme='dark'] .button.primary,
+[data-theme='dark'] .header-actions .cds--btn {
+  background: var(--wallet-action);
+  color: #fff;
+}
+[data-theme='dark'] .button.primary:hover,
+[data-theme='dark'] .header-actions .cds--btn:hover {
+  background: var(--wallet-action-hover);
+}
+[data-theme='dark'] .button.danger {
+  background: #af262d;
+  color: #fff;
+}
+[data-theme='dark'] .button.danger:hover {
+  background: #963038;
+}
+[data-theme='dark'] .delete-btn,
+[data-theme='dark'] .udhari-entry-actions .udhari-delete-entry {
+  color: var(--negative);
+}
+[data-theme='dark'] .udhari-entry-actions .udhari-delete-entry {
+  border-color: #86545a;
+}
+[data-theme='dark'] .udhari-entry-actions .udhari-delete-entry:hover {
+  background: var(--negative-surface);
+}
+
+[data-theme='dark'] :is(
+  .tx-table .tx-head,
+  .budget-track,
+  .amount-calculator,
+  .search-input,
+  .amount-input,
+  .segmented button,
+  form input,
+  form select,
+  form textarea[name='description'],
+  .table-tools select,
+  .ledger-filter select
+) {
+  background-color: var(--wallet-subtle);
+  color: var(--ink);
+}
+[data-theme='dark'] :is(
+  .search-input,
+  .amount-input,
+  .segmented button,
+  form input,
+  form select,
+  form textarea[name='description'],
+  .table-tools select,
+  .ledger-filter select
+) {
+  border-bottom-color: var(--wallet-focus-border);
+}
+[data-theme='dark'] :is(form select, .table-tools select, .ledger-filter select) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23b9c2d0' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+[data-theme='dark'] :is(form select, .table-tools select, .ledger-filter select):hover:not(:disabled) {
+  background-color: var(--wallet-hover);
+}
+[data-theme='dark'] :is(
+  .segmented button[aria-pressed='true'],
+  .calculator-operators button[aria-pressed='true'],
+  .month-grid .selected,
+  .month-grid .selected:hover,
+  .empty > span,
+  .time-tag,
+  .sync-status
+) {
+  background: var(--wallet-selected);
+  color: var(--wallet-link);
+}
+[data-theme='dark'] :is(
+  .segmented button[aria-pressed='true'],
+  .calculator-operators button[aria-pressed='true'],
+  .month-grid .selected
+) {
+  border-color: var(--wallet-focus);
+}
+[data-theme='dark'] .savings-ledger .empty > span {
+  background: var(--savings-surface);
+  color: var(--savings);
+}
+[data-theme='dark'] :is(.failure, .form-error, .confirm-box) {
+  background: var(--negative-surface);
+  color: var(--negative);
+  border-color: var(--expense-chart);
+}
+[data-theme='dark'] :is(.grid-lines i, .month-pop, .dashboard-install .dashboard-install-button) {
+  border-color: var(--wallet-border);
+}
+[data-theme='dark'] :is(.toast, .chart-tooltip) {
+  background: #343e51;
+}
+[data-theme='dark'] dialog::backdrop {
+  background: #05080bcc;
+}
+[data-theme='dark'] :is(input, textarea)::placeholder {
+  color: var(--secondary);
+  opacity: 1;
+}
+
+@media (max-width: 899px) {
+  [data-theme='dark'] .sidebar {
+    background: var(--wallet-surface);
+  }
+  [data-theme='dark'] .sidebar nav a {
+    color: var(--secondary);
+  }
+  [data-theme='dark'] .sidebar nav a:hover {
+    background: var(--wallet-hover);
+    color: var(--ink);
+  }
+  [data-theme='dark'] .sidebar nav a[aria-current='page'] {
+    color: var(--wallet-link);
+    background: var(--wallet-selected);
+  }
+}
+
+@media (forced-colors: active) {
+  .theme-toggle {
+    border-color: ButtonText;
+  }
+  [data-theme='dark'] :is(form select, .table-tools select, .ledger-filter select) {
+    background-image: none;
+  }
+}

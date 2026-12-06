@@ -39,6 +39,7 @@ import { LoadingState, PendingLabel } from './Loading'
 import { Udhari } from './Udhari'
 import { Savings } from './Savings'
 import { InstallWallet } from './InstallWallet'
+import { ThemeToggle } from './ThemeToggle'
 import { useServerSummary } from './summaries'
 
 const views = {
@@ -123,7 +124,7 @@ function WalletSidebar({ name, account, collapsed, toggle }) {
             toggle()
           }}
         >
-          <ToggleIcon size={18} aria-hidden="true" />
+          <ToggleIcon size={15} aria-hidden="true" />
           <span className="sidebar-control-label" aria-hidden="true">
             {label}
           </span>
@@ -139,7 +140,7 @@ function WalletSidebar({ name, account, collapsed, toggle }) {
                 end
                 aria-label={views[id]}
               >
-                <Icon size={19} aria-hidden="true" />
+                <Icon size={16} aria-hidden="true" />
                 <span className="sidebar-control-label" aria-hidden="true">
                   {views[id]}
                 </span>
@@ -513,74 +514,54 @@ export default function WalletScreen({ user, logout, page }) {
       >
         Skip to content
       </a>
-      <header className="mobile-head">
-        <Link to="/" className="brand" aria-label="Wallet overview">
-          <span className="brand-mark" aria-hidden="true">
-            W
-          </span>
-          Wallet<span className="brand-period">.</span>
-        </Link>
-        <button
-          className="mobile-account"
-          onClick={account}
-          aria-label={'Your account, ' + name}
-        >
-          <span className="avatar">{name.slice(0, 1).toUpperCase()}</span>
-        </button>
-      </header>
       <WalletSidebar
         name={name}
         account={account}
         collapsed={sidebarCollapsed}
         toggle={toggleSidebar}
       />
-      <main id="main-content" tabIndex={-1}>
-        <header
-          className={`page-header ${overview ? 'overview-header' : page === 'savings' ? 'savings-heading' : ''}`}
-        >
-          <div>
-            <div className="heading-title">
-              <h1>{views[page]}</h1>
-              {overview && <InstallWallet dashboard />}
-            </div>
-            <p>
-              {page === 'overview'
-                ? new Date().toLocaleDateString('en-IN', {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })
-                : page === 'budgets'
-                  ? 'Monthly spending limits by category'
-                  : page === 'udhari'
-                    ? 'Money lent and borrowed'
-                    : page === 'savings'
-                      ? 'FDs, funds, investments and BCs'
-                      : failure || loading || awaitingServer
-                        ? 'Monthly history'
-                        : rows.length +
-                          (rows.length === 1
-                            ? ' transaction'
-                            : ' transactions')}
-            </p>
+      <header className="wallet-header">
+        <div className="wallet-header-identity">
+          <Link
+            to="/"
+            className="wallet-header-home"
+            aria-label="Wallet overview"
+          >
+            <span className="brand-mark" aria-hidden="true" />
+          </Link>
+          <h1>{views[page]}</h1>
+        </div>
+        <div className="wallet-header-utility">
+          {overview && <InstallWallet dashboard />}
+          <ThemeToggle />
+          <button
+            type="button"
+            className="mobile-account"
+            onClick={account}
+            aria-label={'Your account, ' + name}
+          >
+            <span className="avatar" aria-hidden="true">
+              {name.slice(0, 1).toUpperCase()}
+            </span>
+          </button>
+        </div>
+        {!ledgerPage && (
+          <div className="header-actions">
+            <MonthPicker month={month} onChange={setMonth} />
+            <Button
+              size="sm"
+              renderIcon={Add}
+              disabled={!canAdd || loading || awaitingServer || !!failure}
+              onClick={() =>
+                page === 'budgets' ? budget(null) : transaction(null)
+              }
+            >
+              {page === 'budgets' ? 'Add budget' : 'Add transaction'}
+            </Button>
           </div>
-          {page !== 'udhari' && page !== 'savings' && (
-            <div className="header-actions">
-              <MonthPicker month={month} onChange={setMonth} />
-              <Button
-                size="md"
-                renderIcon={Add}
-                disabled={!canAdd || loading || awaitingServer || !!failure}
-                onClick={() =>
-                  page === 'budgets' ? budget(null) : transaction(null)
-                }
-              >
-                {page === 'budgets' ? 'Add budget' : 'Add transaction'}
-              </Button>
-            </div>
-          )}
-        </header>
+        )}
+      </header>
+      <main id="main-content" tabIndex={-1}>
         {profile.retrying && (
           <LoadingState layout="inline" label="Syncing account profile…" />
         )}
@@ -647,12 +628,14 @@ export default function WalletScreen({ user, logout, page }) {
                   Previous month’s expenses:{' '}
                   <strong>{preciseMoney(previousExpenses)}</strong>
                 </p>
-                <Link className="text-link" to="/udhari">
-                  Udhari <Arrow size={14} />
-                </Link>
-                <Link className="text-link" to="/savings">
-                  Savings <Arrow size={14} />
-                </Link>
+                <div className="dashboard-links">
+                  <Link className="text-link" to="/udhari">
+                    Udhari <Arrow size={14} />
+                  </Link>
+                  <Link className="text-link" to="/savings">
+                    Savings <Arrow size={14} />
+                  </Link>
+                </div>
               </div>
             </section>
             <div className="overview-grid">

@@ -66,7 +66,7 @@ export function Savings({ uid, rows, notify, fullTotals, paging }) {
       <div className="panel savings-toolbar">
         <div className="savings-total">
           <span className="savings-icon">
-            <PiggyBank size={17} aria-hidden="true" />
+            <PiggyBank size={14} aria-hidden="true" />
           </span>
           <div>
             <small>Total placed</small>
@@ -88,12 +88,12 @@ export function Savings({ uid, rows, notify, fullTotals, paging }) {
             setAdding({})
           }}
         >
-          <Plus size={16} aria-hidden="true" />
+          <Plus size={14} aria-hidden="true" />
           Add savings
         </button>
         {rows.length > 0 && (
           <label className="ledger-filter savings-filter">
-            <ListFilter size={16} aria-hidden="true" />
+            <ListFilter size={14} aria-hidden="true" />
             <select
               aria-label="Filter savings by type"
               value={kindFilter}
@@ -137,7 +137,7 @@ export function Savings({ uid, rows, notify, fullTotals, paging }) {
             return (
               <li className="savings-record" key={row.id}>
                 <span className="savings-icon">
-                  <KindIcon size={16} aria-hidden="true" />
+                  <KindIcon size={14} aria-hidden="true" />
                 </span>
                 <div className="savings-record-details">
                   <h2>{row.name}</h2>
@@ -156,7 +156,7 @@ export function Savings({ uid, rows, notify, fullTotals, paging }) {
                     setAdding(row)
                   }}
                 >
-                  <Pencil size={16} aria-hidden="true" />
+                  <Pencil size={14} aria-hidden="true" />
                 </button>
               </li>
             )

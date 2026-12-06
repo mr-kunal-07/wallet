@@ -19,7 +19,7 @@ export function Balance({ balance, delayed, flow }) {
       <Engraving />
       <div className="balance-main">
         <div className="balance-label">
-          <Wallet size={17} strokeWidth={1.7} /> Total balance
+          <Wallet size={14} strokeWidth={1.7} /> Total balance
         </div>
         {balance !== null ? (
           <div className="balance-value">
@@ -151,7 +151,7 @@ export function Spending({ expenses }) {
         start +
         'deg ' +
         Math.max(start, end - Math.min(1.4, (end - start) * 0.1)) +
-        'deg, white ' +
+        'deg, var(--wallet-surface) ' +
         Math.max(start, end - Math.min(1.4, (end - start) * 0.1)) +
         'deg ' +
         end +
@@ -163,7 +163,7 @@ export function Spending({ expenses }) {
     <section className="panel spending">
       <div className="panel-top">
         <h2>Spending breakdown</h2>
-        <ChartPie size={17} className="muted-icon" aria-hidden="true" />
+        <ChartPie size={14} className="muted-icon" aria-hidden="true" />
       </div>
       {total ? (
         <>

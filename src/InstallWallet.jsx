@@ -60,6 +60,7 @@ export function InstallWallet({ dashboard = false }) {
   const [showHelp, setShowHelp] = useState(false)
   const [busy, setBusy] = useState(false)
   const helpId = useId()
+  const label = dashboard ? 'Download Wallet' : 'Install Wallet'
   if (mode === 'installed') return null
 
   async function install() {
@@ -93,16 +94,15 @@ export function InstallWallet({ dashboard = false }) {
         }
         onClick={install}
         disabled={busy}
+        aria-label={busy ? 'Opening installer…' : label}
         aria-haspopup={dashboard && mode === 'manual' ? 'dialog' : undefined}
         aria-expanded={!dashboard && mode === 'manual' ? showHelp : undefined}
         aria-controls={!dashboard && showHelp ? helpId : undefined}
       >
-        <Download size={16} aria-hidden="true" />
-        {busy
-          ? 'Opening installer…'
-          : dashboard
-            ? 'Download Wallet'
-            : 'Install Wallet'}
+        <Download size={14} aria-hidden="true" />
+        <span className="install-button-label">
+          {busy ? 'Opening installer…' : label}
+        </span>
       </button>
       {showHelp && dashboard && (
         <Modal title="Install Wallet" close={() => setShowHelp(false)}>

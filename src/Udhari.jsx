@@ -114,7 +114,7 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
           </strong>
         </div>
         <button className="button primary" onClick={() => open('add')}>
-          <Plus size={16} aria-hidden="true" /> Add Udhari
+          <Plus size={14} aria-hidden="true" /> Add Udhari
         </button>
       </div>
       {fullTotals?.error && (
@@ -122,7 +122,7 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
       )}
       {rows.length > 0 && (
         <label className="ledger-filter">
-          <ListFilter size={16} aria-hidden="true" />
+          <ListFilter size={14} aria-hidden="true" />
           Show
           <select
             value={filter}
@@ -199,7 +199,7 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
               aria-label={'Edit Udhari: ' + row.name}
               onClick={() => open('edit', row)}
             >
-              <Pencil size={16} aria-hidden="true" /> Edit
+              <Pencil size={14} aria-hidden="true" /> Edit
             </button>
             {row.remaining > 0 && (
               <>
@@ -207,13 +207,13 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
                   className="button secondary"
                   onClick={() => open('repay', row)}
                 >
-                  <HandCoins size={16} aria-hidden="true" /> Record repayment
+                  <HandCoins size={14} aria-hidden="true" /> Record repayment
                 </button>
                 <button
                   className="button secondary"
                   onClick={() => open('complete', row)}
                 >
-                  <Check size={16} aria-hidden="true" /> Mark complete
+                  <Check size={14} aria-hidden="true" /> Mark complete
                 </button>
               </>
             )}
@@ -223,7 +223,7 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
               aria-label={'Delete Udhari: ' + row.name}
               onClick={() => open('delete', row)}
             >
-              <Trash2 size={16} aria-hidden="true" /> Delete
+              <Trash2 size={14} aria-hidden="true" /> Delete
             </button>
           </div>
         </section>

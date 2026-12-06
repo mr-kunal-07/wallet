@@ -60,7 +60,7 @@ export function CategoryIcon({ category, type = 'expense' }) {
       className="category-icon"
       style={{ background: meta?.tint, color: meta?.color }}
     >
-      <Icon size={18} strokeWidth={1.8} />
+      <Icon size={14} strokeWidth={1.8} />
     </span>
   )
 }
@@ -103,7 +103,7 @@ export function Modal({ title, close, busy = false, children }) {
           disabled={busy}
           onClick={close}
         >
-          <X size={19} />
+          <X size={16} />
         </button>
       </div>
       <fieldset className="dialog-body" disabled={busy}>
@@ -149,7 +149,7 @@ export function MonthPicker({ month, onChange }) {
           setOpen(!open)
         }}
       >
-        <CalendarDays size={16} />
+        <CalendarDays size={14} />
         {monthLabel(month, 'short')}
         <ChevronDown size={14} />
       </button>
@@ -198,7 +198,7 @@ export function Empty({ title, children, icon: Icon = WalletCards }) {
   return (
     <div className="empty">
       <span>
-        <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
+        <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
       </span>
       <strong>{title}</strong>
       <p>{children}</p>
@@ -246,7 +246,7 @@ export function MoneyFlow({ type, value }) {
   return (
     <div className="flow-stat">
       <span className={'flow-icon ' + type.toLowerCase()}>
-        <Icon size={17} />
+        <Icon size={14} />
       </span>
       <div>
         <small>{type}</small>

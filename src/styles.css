@@ -17,10 +17,13 @@
   --positive-surface: #defbe6;
   --negative-surface: #fff1f1;
   --savings-surface: #f6f2ff;
+  --wallet-control-size: 38px;
+  --wallet-control-font: 16px;
 }
 body {
   margin: 0;
   min-width: 320px;
+  font-size: 13px;
 }
 button,
 input,
@@ -94,8 +97,8 @@ select {
   display: inline-flex;
   align-items: center;
   font-weight: 600;
-  letter-spacing: -1.7px;
-  font-size: 33px;
+  letter-spacing: -0.8px;
+  font-size: 22px;
   text-decoration: none;
   line-height: 1;
 }
@@ -104,9 +107,9 @@ select {
 }
 .brand-mark {
   font-size: 0;
-  height: 34px;
-  width: 34px;
-  margin-right: 10px;
+  height: 24px;
+  width: 24px;
+  margin-right: 6px;
   background: #0f62fe;
   position: relative;
   display: inline-block;
@@ -114,7 +117,7 @@ select {
 .brand-mark:after {
   content: '';
   position: absolute;
-  inset: 8px 5px;
+  inset: 6px 4px;
   background: #fff;
   clip-path: polygon(
     0 0,
@@ -143,15 +146,15 @@ select {
   padding: 0;
 }
 .sidebar nav a {
-  min-height: 48px;
+  min-height: 44px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   align-items: center;
   justify-content: center;
   text-decoration: none;
   border-top: 2px solid transparent;
-  font-size: 12px;
+  font-size: 11px;
   color: #525252;
 }
 .sidebar nav a:hover {
@@ -188,7 +191,7 @@ select {
   white-space: nowrap;
 }
 .account-switch strong {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
 }
 .account-switch small {
@@ -199,8 +202,9 @@ select {
 .avatar {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
   background: #363e50;
   color: #d0e2ff;
   border-radius: 50%;
@@ -208,32 +212,6 @@ select {
 main {
   min-width: 0;
   outline: 0;
-}
-.page-header {
-  display: grid;
-  gap: 14px;
-  margin-bottom: 16px;
-}
-.page-header h1 {
-  font-size: clamp(32px, 7.5vw, 44px);
-  font-weight: 400;
-  letter-spacing: -1.6px;
-  line-height: 1.12;
-}
-.page-header p {
-  color: #626262;
-  font-size: 13px;
-  margin-top: 4px;
-}
-.overview-header {
-  flex-wrap: wrap;
-}
-.overview-header .heading-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 16px;
 }
 .dashboard-install .dashboard-install-button {
   gap: 6px;
@@ -250,19 +228,19 @@ main {
 .header-actions,
 .form-actions {
   display: flex;
-  gap: 10px;
+  gap: 6px;
   align-items: center;
 }
 .button,
 .header-actions .cds--btn {
-  min-height: 40px;
+  min-height: var(--wallet-control-size);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 6px;
   border: 1px solid transparent;
-  padding: 0 15px;
-  font-size: 14px;
+  padding: 0 9px;
+  font-size: 13px;
   font-weight: 400;
   text-decoration: none;
   line-height: 1.2;
@@ -271,12 +249,14 @@ main {
 .header-actions .cds--btn {
   background: var(--blue);
   color: white;
-  position: relative;
-  padding: 0 42px 0 15px;
+  min-height: var(--wallet-control-size);
+  padding: 0 27px 0 8px;
 }
 .header-actions .cds--btn svg {
   position: absolute;
-  right: 14px;
+  right: 8px;
+  width: 14px;
+  height: 14px;
 }
 .header-actions .cds--btn:hover,
 .button.primary:hover {
@@ -307,8 +287,8 @@ main {
 .icon-button {
   display: inline-grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: var(--wallet-control-size);
+  height: var(--wallet-control-size);
   flex: none;
   background: transparent;
 }
@@ -327,7 +307,7 @@ main {
   width: min(260px, calc(100vw - 32px));
   max-height: 65dvh;
   overflow: auto;
-  padding: 10px;
+  padding: 6px;
   box-shadow: 0 3px 12px #0003;
 }
 .year-nav {
@@ -339,13 +319,13 @@ main {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 2px;
-  margin: 9px 0;
+  margin: 6px 0;
 }
 .month-grid button,
 .this-month {
   background: white;
-  padding: 8px;
-  font-size: 13px;
+  padding: 6px;
+  font-size: 12px;
 }
 .month-grid button:hover,
 .this-month:hover {
@@ -371,13 +351,13 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 .panel h2,
 .section-heading h2 {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
-  letter-spacing: -0.65px;
+  letter-spacing: -0.2px;
   line-height: 1.3;
 }
 .muted-icon {
@@ -395,7 +375,7 @@ main {
   position: relative;
   overflow: hidden;
   min-width: 0;
-  min-height: 132px;
+  min-height: 108px;
   color: white;
   display: flex;
   flex-direction: column;
@@ -415,52 +395,48 @@ main {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding: 8px 16px;
+  padding: 7px 10px;
   background: #00174494;
   border-top: 1px solid #ffffff30;
   backdrop-filter: blur(7px);
 }
 .balance-main {
-  padding: 12px 16px;
+  padding: 9px 10px;
 }
 .balance-label {
-  font-size: 14px;
+  font-size: 12px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   color: #edf5ff;
 }
 .balance-value {
-  font-size: clamp(32px, 9vw, 48px);
+  font-size: clamp(26px, 4vw, 34px);
   line-height: 1.16;
   font-weight: 450;
-  letter-spacing: -2px;
-  margin-top: 12px;
+  letter-spacing: -0.8px;
+  margin-top: 5px;
   overflow-wrap: anywhere;
 }
 .balance-value span {
   font-size: 0.53em;
-  letter-spacing: -1.3px;
+  letter-spacing: -0.3px;
   color: #d0e2ff;
 }
 .balance-foot {
-  padding: 17px 24px;
-  display: flex;
-  gap: clamp(18px, 4vw, 74px);
-  background: #00174494;
-  border-top: 1px solid #ffffff30;
-  backdrop-filter: blur(7px);
+  gap: 8px;
 }
 .flow-stat {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .flow-icon {
-  width: 31px;
-  height: 31px;
+  flex: none;
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
   border: 1px solid #ffffff38;
@@ -480,17 +456,17 @@ main {
 }
 .flow-stat strong {
   font-weight: 500;
-  font-size: 17px;
+  font-size: 14px;
   margin-top: 1px;
   letter-spacing: -0.3px;
 }
 .cash-card {
-  padding: 22px 23px 20px;
+  padding: 10px 12px;
 }
 .legend {
   display: flex;
-  gap: 16px;
-  margin: 13px 0 17px;
+  gap: 10px;
+  margin: 7px 0 8px;
   color: #525252;
   font-size: 11px;
 }
@@ -510,8 +486,8 @@ main {
 .chart {
   position: relative;
   display: flex;
-  height: 119px;
-  gap: 9px;
+  height: 96px;
+  gap: 6px;
 }
 .axis {
   display: flex;
@@ -594,14 +570,15 @@ main {
 }
 .recent > .panel-top,
 .spending > .panel-top {
-  padding: 21px 22px;
+  padding: 4px 10px;
+  min-height: 40px;
 }
 .tx-line {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  padding: 0 14px;
+  gap: 6px;
+  padding: 3px 10px;
   text-align: left;
   width: 100%;
 }
@@ -612,7 +589,7 @@ main {
   display: none;
 }
 .tx-row {
-  min-height: 55px;
+  min-height: 40px;
   background: white;
   border-bottom: 1px solid #ededed;
   font-size: 12px;
@@ -627,7 +604,7 @@ main {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
 }
 .tx-title {
   font-weight: 500;
@@ -638,18 +615,18 @@ main {
 }
 .tx-title small {
   display: block;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 400;
   color: #626262;
   margin-top: 2px;
 }
 .category-icon {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   display: inline-grid;
   place-items: center;
   flex: none;
-  border-radius: 7px;
+  border-radius: 4px;
 }
 .tx-category,
 .tx-date {
@@ -670,26 +647,26 @@ main {
   gap: 8px;
 }
 .udhari-record {
-  padding: 12px;
+  padding: 8px 10px;
   overflow-wrap: anywhere;
 }
 .udhari-record p {
   color: var(--secondary);
-  margin: 4px 0;
+  margin: 3px 0;
 }
 .udhari-record ul {
   padding-left: 20px;
 }
 .spending {
-  padding-bottom: 16px;
-}
-.spending > .panel-top {
   padding-bottom: 10px;
 }
+.spending > .panel-top {
+  padding-bottom: 4px;
+}
 .donut {
-  height: 135px;
-  width: 135px;
-  margin: 7px auto 16px;
+  height: 96px;
+  width: 96px;
+  margin: 4px auto 8px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -708,15 +685,15 @@ main {
   color: #626262;
 }
 .donut strong {
-  font-size: 20px;
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: -0.8px;
   margin-top: 3px;
 }
 .spend-list {
-  padding: 0 22px;
+  padding: 0 10px;
   display: grid;
-  gap: 7px;
+  gap: 4px;
 }
 .spend-list > div {
   display: flex;
@@ -738,18 +715,18 @@ main {
   font-size: 11px;
 }
 .overview-budgets {
-  margin-top: 24px;
+  margin-top: 12px;
 }
 .section-heading {
-  margin-bottom: 14px;
+  margin-bottom: 6px;
 }
 .budget-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: 8px;
 }
 .budget-card {
-  padding: 18px 20px;
+  padding: 8px 10px;
   text-align: left;
 }
 .budget-card:hover {
@@ -762,17 +739,17 @@ main {
 }
 .budget-title strong {
   font-weight: 500;
-  font-size: 15px;
+  font-size: 13px;
 }
 .budget-title > svg {
   color: #7b7b7b;
   margin-left: auto;
 }
 .budget-numbers {
-  margin: 18px 0 10px;
+  margin: 8px 0 6px;
 }
 .budget-numbers strong {
-  font-size: 21px;
+  font-size: 16px;
   font-weight: 500;
 }
 .budget-numbers small,
@@ -791,55 +768,54 @@ main {
 .budget-caption {
   display: flex;
   justify-content: space-between;
-  margin-top: 9px;
+  margin-top: 5px;
 }
 .empty {
-  padding: 38px 18px;
+  padding: 10px 12px;
   text-align: center;
   display: grid;
   justify-items: center;
-  gap: 9px;
+  gap: 5px;
   color: #626262;
 }
 .empty > span {
   color: #0050bc;
   background: #edf5ff;
-  padding: 12px;
+  padding: 5px;
   display: grid;
   place-items: center;
 }
 .empty strong {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 500;
   color: #262626;
 }
 .empty p,
 .failure {
-  font-size: 14px;
+  font-size: 13px;
 }
 .failure {
-  padding: 24px;
-}
-.failure {
+  padding: 10px 12px;
   background: #fff1f1;
   border-left: 3px solid #da1e28;
 }
 .failure button {
-  margin-top: 12px;
+  margin-top: 6px;
 }
 .table-tools {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: 8px;
 }
 .search-input {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 5px;
   flex: 1;
   max-width: 420px;
-  padding: 0 12px;
+  min-width: 0;
+  padding: 0 7px;
   background: #f4f4f4;
   border-bottom: 1px solid #8d8d8d;
 }
@@ -847,7 +823,8 @@ main {
   width: 100%;
   border: 0;
   background: transparent;
-  min-height: 38px;
+  min-height: var(--wallet-control-size);
+  font-size: var(--wallet-control-font);
   outline-offset: 0;
 }
 .table-tools select,
@@ -857,7 +834,7 @@ form input {
   background: #f4f4f4;
   border: 0;
   border-bottom: 1px solid #8d8d8d;
-  padding: 9px 12px;
+  padding: 5px 8px;
   border-radius: 0;
 }
 dialog {
@@ -869,9 +846,9 @@ dialog {
   max-height: 94dvh;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 16px max(16px, env(safe-area-inset-right))
-    calc(20px + env(safe-area-inset-bottom))
-    max(16px, env(safe-area-inset-left));
+  padding: 10px max(12px, env(safe-area-inset-right))
+    calc(12px + env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
   border: 0;
   border-top: 3px solid var(--blue);
   background: white;
@@ -886,33 +863,33 @@ dialog::backdrop {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 20px;
+  margin-bottom: 8px;
 }
 .dialog-heading h2 {
   font-weight: 450;
-  letter-spacing: -0.8px;
-  font-size: 25px;
+  letter-spacing: -0.2px;
+  font-size: 19px;
 }
 .dialog-intro {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--secondary);
   line-height: 1.5;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
 .segmented {
   display: flex;
-  margin-bottom: 20px;
+  margin-bottom: 8px;
 }
 .segmented button {
   flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   background: #f4f4f4;
   border-bottom: 2px solid #c6c6c6;
-  min-height: 37px;
-  font-size: 14px;
+  min-height: var(--wallet-control-size);
+  font-size: 13px;
 }
 .segmented button[aria-pressed='true'] {
   background: #edf5ff;
@@ -922,38 +899,37 @@ dialog::backdrop {
 }
 form {
   display: grid;
-  gap: 12px;
+  gap: 8px;
 }
 form label {
   display: grid;
-  gap: 6px;
+  gap: 4px;
   color: #525252;
-  font-size: 13px;
+  font-size: 12px;
 }
 form input,
 form select {
-  min-height: 41px;
+  min-height: var(--wallet-control-size);
   width: 100%;
-  font-size: 14px;
+  font-size: var(--wallet-control-font);
 }
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
-  gap: 12px;
+  gap: 8px;
 }
 .amount-input {
   display: flex;
   align-items: center;
   background: #f4f4f4;
   border-bottom: 1px solid #8d8d8d;
-  padding-left: 12px;
+  padding-left: 8px;
 }
 .amount-input span {
-  font-size: 18px;
+  font-size: 15px;
 }
 .amount-input input {
   border: 0;
-  font-size: 19px;
 }
 .form-actions {
   justify-content: flex-end;
@@ -965,7 +941,7 @@ form select {
 }
 .form-error,
 .confirm-box {
-  padding: 12px;
+  padding: 8px 10px;
   background: #fff1f1;
   color: #a2191f;
   font-size: 13px;
@@ -974,8 +950,8 @@ form select {
 }
 .confirm-box > div {
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 6px;
+  margin-top: 8px;
 }
 .profile-email {
   font-weight: 500;
@@ -989,129 +965,117 @@ form select {
   z-index: 12;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
   width: max-content;
   max-width: calc(100% - 32px);
   background: #262626;
   color: white;
-  padding: 12px 20px;
-  font-size: 14px;
+  padding: 8px 12px;
+  font-size: 13px;
   box-shadow: 0 2px 8px #0003;
 }
 .toast svg {
   color: #6fdc8c;
 }
 
-/* The phone layout keeps navigation and account access within one tap. */
-.mobile-head {
+.wallet-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  display: grid;
+  grid-template: 'identity utility' 'actions actions' / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: calc(3px + env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right)) 4px
+    max(8px, env(safe-area-inset-left));
+  border-block-end: 1px solid var(--wallet-border);
+  background: var(--wallet-surface);
+}
+.wallet-header:not(:has(.header-actions)) {
+  grid-template-rows: auto;
+  grid-template-areas: 'identity utility';
+}
+.wallet-header-identity,
+.wallet-header-utility {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  background: #181a20;
-  color: white;
-  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0
-    max(16px, env(safe-area-inset-left));
+  gap: 4px;
+  min-width: 0;
 }
-.mobile-head .brand {
-  min-height: 54px;
-  font-size: 26px;
+.wallet-header-identity {
+  grid-area: identity;
 }
-.mobile-head .brand-mark {
-  width: 28px;
-  height: 28px;
+.wallet-header-utility {
+  grid-area: utility;
 }
+.wallet-header h1 {
+  font-size: 18px;
+  font-weight: 550;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.wallet-header-home,
 .mobile-account {
   display: grid;
   place-items: center;
   background: transparent;
-  width: 48px;
-  height: 48px;
+  flex: none;
+  width: 36px;
+  height: 40px;
+}
+.wallet-header-home .brand-mark {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.wallet-header :is(.wallet-header-home, .mobile-account):hover {
+  background: var(--wallet-hover);
+}
+.wallet-header .dashboard-install-button {
+  min-height: var(--wallet-control-size);
+}
+@media (max-width: 419px) {
+  .wallet-header .dashboard-install-button {
+    width: var(--wallet-control-size);
+    padding-inline: 0;
+  }
+  .wallet-header .install-button-label {
+    display: none;
+  }
 }
 .shell > main {
-  padding: 12px max(12px, env(safe-area-inset-right))
-    calc(82px + env(safe-area-inset-bottom))
-    max(14px, env(safe-area-inset-left));
+  padding: 8px max(8px, env(safe-area-inset-right))
+    calc(56px + env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
 }
 html {
-  scroll-padding-bottom: calc(60px + env(safe-area-inset-bottom));
+  scroll-padding-block: calc(94px + env(safe-area-inset-top))
+    calc(54px + env(safe-area-inset-bottom));
 }
 html:has(dialog[open]) {
   overflow: hidden;
 }
 .header-actions {
+  grid-area: actions;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.17fr);
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }
 .header-actions .month-control > button,
 .header-actions .cds--btn {
   width: 100%;
   white-space: nowrap;
-  font-size: 14px;
-  padding-inline: 10px;
 }
-.header-actions .cds--btn {
-  padding-right: 34px;
-}
-.button,
-.header-actions .cds--btn,
-.segmented button,
 .month-grid button,
 .this-month,
 .text-link {
-  min-height: 44px;
-}
-.month-grid button {
-  font-size: 14px;
+  min-height: var(--wallet-control-size);
 }
 .overview-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-.recent > .panel-top,
-.spending > .panel-top {
-  padding: 12px 16px;
-  min-height: 48px;
-}
-.cash-card {
-  padding: 16px;
-}
-.empty {
-  padding: 12px 16px;
-}
-.flow-icon {
-  flex: none;
-  width: 26px;
-  height: 26px;
-}
-.tx-title,
-.tx-amount {
-  font-size: 14px;
-}
-.tx-row {
-  min-height: 48px;
-}
-.table-tools {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
-  padding: 12px;
-}
-.search-input {
-  min-width: 0;
-  padding: 0 8px;
-  gap: 4px;
-}
-.search-input input,
-.table-tools select,
-form input,
-form select {
-  min-height: 46px;
-  font-size: 16px;
-}
-.table-tools select {
-  padding-inline: 5px;
 }
 .form-actions .primary {
   flex: 1;
@@ -1119,13 +1083,10 @@ form select {
 .confirm-box > div {
   flex-wrap: wrap;
 }
-.dialog-heading {
-  margin-bottom: 12px;
-}
 .chart-empty {
-  padding: 12px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
-  font-size: 14px;
+  font-size: 13px;
   color: var(--secondary);
 }
 .login-page {
@@ -1138,7 +1099,7 @@ form select {
 }
 .login-card {
   width: 100%;
-  max-width: 980px;
+  max-width: 680px;
   background: white;
   min-height: 100dvh;
 }
@@ -1148,11 +1109,10 @@ form select {
   overflow: hidden;
   background: linear-gradient(110deg, #001d6c, #0043ce);
   color: white;
-  padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
+  padding: calc(9px + env(safe-area-inset-top)) 12px 9px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 20px;
   min-height: 0;
 }
 .login-visual .engraving {
@@ -1163,7 +1123,6 @@ form select {
 }
 .login-brand {
   width: max-content;
-  font-size: 30px;
 }
 .login-brand .brand-mark {
   background: white;
@@ -1171,86 +1130,81 @@ form select {
 .login-brand .brand-mark::after {
   background: #0043ce;
 }
-.login-product {
-  font-size: 14px;
-  color: #d0e2ff;
-}
 .login-content {
-  padding: 20px max(16px, env(safe-area-inset-right))
-    calc(28px + env(safe-area-inset-bottom))
-    max(22px, env(safe-area-inset-left));
+  padding: 10px max(12px, env(safe-area-inset-right))
+    calc(16px + env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+}
+.login-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }
 .login-content h1 {
-  font-size: clamp(32px, 6vw, 44px);
+  font-size: 21px;
   line-height: 1.12;
   font-weight: 400;
-  letter-spacing: -1.5px;
-}
-.login-content > p {
-  color: var(--secondary);
-  margin-top: 8px;
-  font-size: 15px;
+  letter-spacing: -0.35px;
 }
 .login-content form {
-  margin-top: 16px;
+  margin-top: 8px;
   gap: 0;
 }
 .login-content label {
-  margin-bottom: 7px;
-  font-size: 14px;
+  margin-bottom: 4px;
 }
 .login-content label:not(:first-child) {
-  margin-top: 18px;
-}
-.login-content input {
-  height: 48px;
+  margin-top: 8px;
 }
 .password-input {
   display: flex;
   position: relative;
 }
 .password-input input {
-  padding-right: 48px;
+  padding-right: calc(var(--wallet-control-size) + 2px);
 }
 .password-input .icon-button {
   position: absolute;
-  right: 2px;
-  top: 2px;
+  inset-inline-end: 0;
+  inset-block: 0;
 }
 .login-content .form-error {
-  margin-top: 12px;
+  margin-top: 8px;
 }
 .login-content .primary {
-  min-height: 48px;
-  margin-top: 24px;
+  margin-top: 12px;
 }
 .login-alternate {
-  margin-top: 20px;
-  font-size: 14px;
+  margin-top: 6px;
+  font-size: 13px;
   color: var(--secondary);
 }
 .login-alternate a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--wallet-control-size);
   color: #0043ce;
 }
 @media (min-width: 600px) {
-  .shell > main {
-    padding-inline: 24px;
+  .wallet-header {
+    grid-template: 'identity utility actions' / minmax(0, 1fr) auto auto;
+    padding-inline: 12px;
   }
-  .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  .wallet-header:not(:has(.header-actions)) {
+    grid-template: 'identity utility' / minmax(0, 1fr) auto;
+  }
+  html {
+    scroll-padding-top: calc(54px + env(safe-area-inset-top));
+  }
+  .shell > main {
+    padding-inline: 12px;
   }
   .header-actions {
     display: flex;
   }
   .header-actions .cds--btn {
     width: auto;
-    padding-left: 16px;
-    padding-right: 42px;
   }
   .month-pop {
     left: auto;
@@ -1259,7 +1213,7 @@ form select {
   .overview-grid {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     grid-template-areas: 'balance cash' 'recent spending';
-    gap: 16px;
+    gap: 8px;
   }
   .balance-card {
     grid-area: balance;
@@ -1274,13 +1228,13 @@ form select {
     grid-area: spending;
   }
   .budget-grid {
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   }
   dialog {
     inset: 0;
     margin: auto;
-    padding: 24px;
-    width: min(440px, 90vw);
+    padding: 12px;
+    width: min(410px, 90vw);
     max-height: 90dvh;
   }
   .form-actions .primary {
@@ -1288,7 +1242,7 @@ form select {
   }
   .tx-table.full .tx-line {
     grid-template-columns: minmax(0, 2fr) 1fr 0.8fr auto;
-    padding-inline: 20px;
+    padding-inline: 10px;
   }
   .tx-table.full .tx-category,
   .tx-table.full .tx-date {
@@ -1300,22 +1254,22 @@ form select {
   .tx-table.full .tx-head {
     display: grid;
     align-items: center;
-    height: 34px;
-    font-size: 12px;
+    height: 28px;
+    font-size: 11px;
     background: #f4f4f4;
     color: #525252;
   }
   .login-page {
     align-content: center;
-    padding: 32px;
+    padding: 16px;
   }
   .login-card {
     min-height: 0;
-    max-width: 510px;
+    max-width: 400px;
     border: 1px solid #ddd;
   }
   .login-content {
-    padding: 36px;
+    padding: 16px;
   }
 }
 @media (min-width: 900px) {
@@ -1325,8 +1279,14 @@ form select {
   .shell[data-sidebar='collapsed'] {
     --wallet-sidebar-width: 72px;
   }
-  .mobile-head {
+  .wallet-header-home,
+  .wallet-header .mobile-account {
     display: none;
+  }
+  .wallet-header {
+    margin-inline-start: var(--wallet-sidebar-width);
+    transition: margin-inline-start 160ms ease-out;
+    min-height: 42px;
   }
   .sidebar {
     width: var(--wallet-sidebar-width);
@@ -1341,27 +1301,27 @@ form select {
   }
   .sidebar-header {
     display: grid;
-    gap: 6px;
-    padding: 12px 10px 10px;
+    gap: 4px;
+    padding: 8px;
     border-bottom: 1px solid #393b41;
   }
   .desktop-brand {
-    min-height: 44px;
-    gap: 9px;
-    padding-inline: 8px;
-    font-size: 26px;
+    min-height: 36px;
+    gap: 6px;
+    padding-inline: 6px;
+    font-size: 20px;
     border-radius: 4px;
   }
   .desktop-brand .brand-mark {
-    width: 30px;
-    height: 30px;
+    width: 24px;
+    height: 24px;
     margin: 0;
     flex: none;
   }
   .sidebar-links {
     grid-template-columns: 1fr;
-    gap: 4px;
-    padding: 10px;
+    gap: 3px;
+    padding: 6px 8px;
   }
   .sidebar-control {
     position: relative;
@@ -1370,15 +1330,15 @@ form select {
   .account-switch {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 7px;
     width: 100%;
-    min-height: 44px;
-    padding: 6px 10px;
+    min-height: var(--wallet-control-size);
+    padding: 4px 7px;
     text-align: start;
     color: #c6cbd4;
     background: transparent;
     border-radius: 4px;
-    font-size: 13px;
+    font-size: 12px;
   }
   .sidebar-toggle {
     background: #252832;
@@ -1393,14 +1353,14 @@ form select {
   .sidebar nav a {
     flex-direction: row;
     justify-content: flex-start;
-    gap: 10px;
-    min-height: 44px;
+    gap: 7px;
+    min-height: var(--wallet-control-size);
     border: 0;
     border-inline-start: 3px solid transparent;
     border-radius: 4px;
     color: #c6cbd4;
-    padding: 0 10px;
-    font-size: 14px;
+    padding: 0 7px;
+    font-size: 13px;
   }
   .sidebar nav a:hover {
     background: #2c303a;
@@ -1418,11 +1378,11 @@ form select {
   .sidebar-bottom {
     display: block;
     margin-top: auto;
-    padding: 8px 10px 12px;
+    padding: 6px 8px;
     border-top: 1px solid #393b41;
   }
   .account-switch {
-    min-height: 48px;
+    min-height: 38px;
     color: #f4f4f4;
   }
   .sidebar-account-label {
@@ -1464,49 +1424,34 @@ form select {
   .shell > main {
     margin-inline-start: var(--wallet-sidebar-width);
     transition: margin-inline-start 160ms ease-out;
-    padding: 20px clamp(16px, 2vw, 32px);
+    padding: 8px 12px;
     max-width: 1880px;
   }
-  .page-header {
-    margin-bottom: 16px;
-  }
-  .balance-card {
-    min-height: 150px;
-  }
-  .balance-main {
-    padding: 16px;
-  }
-  .balance-value {
-    font-size: clamp(38px, 3.6vw, 60px);
-  }
   .toast {
-    bottom: 24px;
+    bottom: 12px;
   }
   html {
     scroll-padding-bottom: 12px;
   }
   .login-card {
-    max-width: 900px;
+    max-width: 640px;
     display: grid;
     grid-template-columns: 0.85fr 1fr;
     min-height: 0;
   }
   .login-visual {
-    padding: 36px;
+    padding: 16px;
   }
   .login-visual .engraving {
     inset: 10% -23% auto auto;
     width: 150%;
     height: 86%;
   }
-  .login-brand {
-    font-size: 36px;
-  }
   .login-content {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 24px;
+    padding: 16px;
   }
 }
 @media (min-width: 900px) and (max-height: 390px) {
@@ -1519,8 +1464,15 @@ form select {
 }
 @media (min-width: 900px) and (prefers-reduced-motion: reduce) {
   .sidebar,
+  .wallet-header,
   .shell > main {
     transition: none;
+  }
+}
+@media (min-width: 900px) and (pointer: fine) {
+  :root {
+    --wallet-control-size: 32px;
+    --wallet-control-font: 13px;
   }
 }
 @media (min-width: 1200px) {
@@ -1528,7 +1480,7 @@ form select {
     grid-template-columns:
       minmax(0, 2fr) minmax(66px, 0.85fr) minmax(50px, 0.65fr)
       minmax(76px, 0.9fr);
-    padding-inline: 20px;
+    padding-inline: 10px;
   }
   .tx-table .tx-category,
   .tx-table .tx-date {
@@ -1540,8 +1492,8 @@ form select {
   .tx-table .tx-head {
     display: grid;
     align-items: center;
-    height: 34px;
-    font-size: 12px;
+    height: 28px;
+    font-size: 11px;
     background: #f4f4f4;
     color: #525252;
   }
@@ -1549,20 +1501,20 @@ form select {
 
 .transaction-workspace,
 .dashboard-summary {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 .month-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   background: var(--line);
   border: 1px solid var(--line);
 }
 .month-stats > div {
   background: white;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 6px 8px;
 }
 .month-stats dt,
 .transaction-results,
@@ -1571,13 +1523,13 @@ form select {
   font-size: 12px;
 }
 .month-stats dd {
-  margin: 4px 0 0;
-  font-size: clamp(14px, 3vw, 22px);
+  margin: 2px 0 0;
+  font-size: clamp(13px, 2vw, 17px);
   font-weight: 550;
   overflow-wrap: anywhere;
 }
 .transaction-options {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   padding-top: 0;
 }
 .transaction-results,
@@ -1586,16 +1538,16 @@ form select {
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0 10px;
-  padding: 0 12px;
-  min-height: 44px;
+  gap: 0 8px;
+  padding: 0 8px;
+  min-height: var(--wallet-control-size);
   border-bottom: 1px solid var(--line);
 }
 .transaction-results button {
   background: transparent;
 }
 .dashboard-summary > .panel-top {
-  padding: 0 12px;
+  padding: 0 8px;
 }
 .dashboard-summary .month-stats {
   margin: 0;
@@ -1605,12 +1557,18 @@ form select {
   border-bottom: 0;
 }
 .dashboard-actions p {
-  flex: 1 1 145px;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
+}
+.dashboard-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
 }
 .udhari-entry-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
 .udhari-entry-actions .udhari-delete-entry {
   margin-inline-start: auto;
@@ -1634,12 +1592,13 @@ form select,
   appearance: none;
   border: 0;
   border-bottom: 1px solid #8d8d8d;
-  min-height: 44px;
-  padding: 6px 28px 6px 10px;
+  min-height: var(--wallet-control-size);
+  padding: 4px 22px 4px 6px;
   background: #f4f4f4
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23525252' stroke-width='1.5'/%3E%3C/svg%3E")
     no-repeat right 8px center;
   color: #161616;
+  font-size: var(--wallet-control-font);
   min-width: 0;
   text-overflow: ellipsis;
   cursor: pointer;
@@ -1674,8 +1633,8 @@ form select:disabled {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px 18px;
-  padding: 10px 12px;
+  gap: 5px 8px;
+  padding: 6px 8px;
   border-top: 2px solid var(--blue);
 }
 .ledger-summary > div {
@@ -1686,53 +1645,44 @@ form select:disabled {
 .ledger-summary small,
 .ledger-filter {
   color: var(--secondary);
-  font-size: 13px;
+  font-size: 12px;
 }
 .ledger-summary strong {
-  font-size: 19px;
+  font-size: 15px;
   font-weight: 550;
 }
 .ledger-filter {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
 }
 .ledger-filter select {
-  font-size: 16px;
   width: min(190px, 100%);
 }
 .ledger-row-heading {
   align-items: baseline;
 }
-.ledger-row-heading h2 {
-  font-size: 16px;
-}
 .ledger-row-heading strong {
   text-align: right;
-  font-size: 14px;
+  font-size: 13px;
 }
 .ledger-history {
-  margin: 6px 0;
+  margin: 4px 0;
   border-top: 1px solid var(--line);
   color: var(--secondary);
-  font-size: 14px;
+  font-size: 13px;
 }
 .ledger-history summary {
   display: list-item;
-  min-height: 44px;
-  padding-block: 12px;
+  min-height: var(--wallet-control-size);
+  padding-block: 7px;
   cursor: pointer;
 }
 .ledger-history ul {
-  margin: 0 0 12px;
+  margin: 0 0 6px;
 }
 .ledger-empty {
-  padding: 12px;
-}
-@media (max-width: 359px) {
-  .ledger-summary .button {
-    width: 100%;
-  }
+  padding: 8px;
 }
 
 .transaction-search {
@@ -1740,9 +1690,6 @@ form select:disabled {
 }
 .transaction-search .search-input {
   max-width: none;
-}
-.transaction-options {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .transaction-options label {
   display: grid;
@@ -1757,7 +1704,7 @@ form select {
   width: 100%;
   border: 1px solid var(--line);
   background-color: #fff;
-  padding-inline: 8px 24px;
+  padding-inline: 6px 21px;
   background-position: right 4px center;
 }
 .ledger-filter select {
@@ -1798,42 +1745,35 @@ form select {
 
 .udhari-amount {
   display: grid;
-  gap: 6px;
+  gap: 5px;
 }
 .udhari-amount-line {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 46px;
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) var(--wallet-control-size);
+  gap: 5px;
 }
 .udhari-amount-line button {
   padding: 0;
 }
 .amount-calculator {
   display: grid;
-  gap: 8px;
-  padding: 8px;
+  gap: 6px;
+  padding: 6px;
   border: 1px solid var(--line);
+  background: #f4f4f4;
 }
 .amount-calculator > button {
   justify-self: end;
 }
 .calculator-operands {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 68px minmax(0, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
 }
 .calculator-operands label {
   min-width: 0;
 }
 
-.amount-calculator {
-  background: #f4f4f4;
-  padding: 12px;
-}
-.calculator-operands {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
 .calculator-operands input {
   background: white;
 }
@@ -1843,10 +1783,10 @@ form select {
   gap: 4px;
 }
 .calculator-operators button {
-  min-height: 44px;
+  min-height: var(--wallet-control-size);
   background: white;
   border: 1px solid var(--line);
-  font-size: 20px;
+  font-size: 16px;
 }
 .calculator-operators button[aria-pressed='true'] {
   color: #0043ce;
@@ -1858,10 +1798,10 @@ form select {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 .calculator-result output {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -1871,14 +1811,14 @@ form select {
 
 form textarea[name='description'] {
   width: 100%;
-  min-height: 48px;
-  padding: 8px 12px;
+  min-height: 44px;
+  padding: 5px 8px;
   border: 1px solid var(--line);
   border-bottom-color: #8d8d8d;
   background: #f4f4f4;
   color: #161616;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--wallet-control-font);
   resize: vertical;
 }
 .udhari-record .udhari-description {
@@ -1929,12 +1869,12 @@ form textarea[name='description'] {
 }
 
 .sync-status {
-  margin: 0 0 12px;
-  padding: 8px 12px;
+  margin: 0 0 8px;
+  padding: 6px 8px;
   border-inline-start: 3px solid var(--blue);
   background: #edf5ff;
   color: #243854;
-  font-size: 14px;
+  font-size: 13px;
 }
 .udhari-record .panel-top {
   flex-wrap: wrap;
@@ -1955,40 +1895,33 @@ form textarea[name='description'] {
 .install-wallet-button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 6px 0;
+  gap: 5px;
+  min-height: var(--wallet-control-size);
+  padding: 4px 0;
   background: transparent;
   color: #0043ce;
-  font-size: 14px;
+  font-size: 13px;
 }
 .install-wallet-button:hover { text-decoration: underline; }
 .install-wallet p {
   max-width: 40ch;
-  padding-bottom: 8px;
-  font-size: 14px;
+  padding-bottom: 6px;
+  font-size: 13px;
   line-height: 1.45;
   color: var(--secondary);
 }
 .dialog-body .install-wallet { margin-bottom: 8px; }
 
-.savings-heading {
-  margin-bottom: 10px;
-}
-.savings-heading h1 {
-  font-size: clamp(28px, 6vw, 36px);
-  letter-spacing: -0.9px;
-}
 .savings-ledger {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 .savings-toolbar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 10px;
-  padding: 6px 8px 6px 10px;
+  gap: 4px 8px;
+  padding: 5px 6px 5px 8px;
   border-block-start: 2px solid var(--savings);
 }
 .savings-toolbar .button {
@@ -1998,7 +1931,7 @@ form textarea[name='description'] {
 .savings-total {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -2006,8 +1939,8 @@ form textarea[name='description'] {
   display: grid;
   flex: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 23px;
+  height: 23px;
   background: var(--savings-surface);
   color: var(--savings);
 }
@@ -2021,7 +1954,7 @@ form textarea[name='description'] {
   font-size: 12px;
 }
 .savings-total strong {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 600;
 }
 .savings-filter {
@@ -2040,10 +1973,10 @@ form textarea[name='description'] {
 }
 .savings-record {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto 44px;
+  grid-template-columns: 23px minmax(0, 1fr) auto 44px;
   align-items: center;
-  gap: 6px;
-  padding: 3px 4px 3px 10px;
+  gap: 5px;
+  padding: 0 3px 0 8px;
 }
 .savings-record + .savings-record {
   border-block-start: 1px solid var(--line);
@@ -2054,7 +1987,7 @@ form textarea[name='description'] {
 }
 .savings-record-details h2,
 .savings-record > strong {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
 }
 .savings-record-details p {
@@ -2067,6 +2000,8 @@ form textarea[name='description'] {
   font-variant-numeric: tabular-nums;
 }
 .savings-edit {
+  width: 44px;
+  height: 44px;
   color: #0043ce;
 }
 .savings-ledger .empty > span {
@@ -2080,12 +2015,12 @@ form textarea[name='description'] {
 @media (min-width: 560px) {
   .savings-toolbar {
     grid-template-columns: minmax(0, 1fr) auto auto;
-    column-gap: 12px;
+    column-gap: 8px;
   }
   .savings-filter {
     grid-column: auto;
   }
   .savings-record {
-    column-gap: 10px;
+    column-gap: 8px;
   }
 }

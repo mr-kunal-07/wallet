@@ -68,7 +68,7 @@ export function AmountInput({ amount, maximum = maxPaise }) {
             setOpen(!open)
           }}
         >
-          <Calculator size={18} />
+          <Calculator size={15} />
         </button>
       </div>
       {open && (

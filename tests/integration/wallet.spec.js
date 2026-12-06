@@ -73,6 +73,80 @@ test('desktop sidebar collapses by keyboard and keeps navigation on mobile', asy
   await expect(sidebar).toHaveCSS('width', '224px')
 })
 
+test('one compact header follows the route and keeps the chosen theme', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/register')
+
+  const root = page.locator('html')
+  const theme = page.getByRole('button', { name: 'Dark theme' })
+  await expect(theme).toHaveAttribute('aria-pressed', 'true')
+  await expect(root).toHaveCSS('color-scheme', 'dark')
+
+  await page
+    .getByLabel('User ID or email')
+    .fill('theme-' + crypto.randomUUID().slice(0, 8))
+  await page
+    .getByLabel('Password', { exact: true })
+    .fill('emulator-only-password')
+  await page.getByRole('button', { name: 'Create account' }).click()
+
+  const header = page.getByRole('banner')
+  const nav = page.getByRole('navigation', { name: 'Main navigation' })
+  const assertHeader = async (name) => {
+    await expect(header).toHaveCount(1)
+    await expect(header.getByRole('heading', { level: 1, name })).toBeVisible()
+    await expect(header.getByRole('button', { name: 'Dark theme' })).toBeVisible()
+    expect(
+      await root.evaluate((node) => node.scrollWidth <= node.clientWidth),
+    ).toBe(true)
+  }
+
+  await assertHeader('Overview')
+  expect((await header.boundingBox()).height).toBeLessThanOrEqual(90)
+  await expect(header.getByRole('button', { name: 'Download Wallet' })).toBeVisible()
+  const month = header.getByRole('button', {
+    name: monthLabel(currentMonth(), 'short'),
+    exact: true,
+  })
+  await month.click()
+  await expect(month).toHaveAttribute('aria-expanded', 'true')
+  await expect(header.getByRole('button', { name: 'This month' })).toBeVisible()
+  await month.press('Escape')
+  await expect(month).toHaveAttribute('aria-expanded', 'false')
+
+  await theme.focus()
+  await theme.press('Space')
+  await expect(theme).toHaveAttribute('aria-pressed', 'false')
+  await expect(root).toHaveCSS('color-scheme', 'light')
+
+  for (const name of ['Transactions', 'Udhari', 'Savings']) {
+    await nav.getByRole('link', { name }).click()
+    await assertHeader(name)
+    await expect(theme).toHaveAttribute('aria-pressed', 'false')
+  }
+
+  await page.reload()
+  await assertHeader('Savings')
+  await expect(theme).toHaveAttribute('aria-pressed', 'false')
+  await page.setViewportSize({ width: 600, height: 760 })
+  await nav.getByRole('link', { name: 'Overview' }).click()
+  await assertHeader('Overview')
+  expect((await header.boundingBox()).height).toBeLessThanOrEqual(50)
+
+  await page.setViewportSize({ width: 1280, height: 760 })
+  await assertHeader('Overview')
+  await expect(theme).toHaveCSS('height', '32px')
+  await expect(header.getByRole('button', { name: 'Add transaction' })).toHaveCSS(
+    'min-height',
+    '32px',
+  )
+  await page.goto('/budgets')
+  await assertHeader('Budgets')
+})
+
 for (const width of [360, 1280]) {
   test(
     'money flows, calculator and sign-out at ' + width + 'px',

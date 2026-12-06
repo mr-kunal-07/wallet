@@ -10,6 +10,7 @@ import { signInEmail } from './identity'
 import { PendingLabel } from './Loading'
 import { Engraving } from './Engraving'
 import { InstallWallet } from './InstallWallet'
+import { ThemeToggle } from './ThemeToggle'
 
 const authErrors = {
   'auth/email-already-in-use':
@@ -66,7 +67,10 @@ export function Login({ register = false, returnTo }) {
           </div>
         </div>
         <div className="login-content">
-          <h1 id="login-title">{register ? 'Create an account' : 'Sign in'}</h1>
+          <div className="login-title-row">
+            <h1 id="login-title">{register ? 'Create an account' : 'Sign in'}</h1>
+            <ThemeToggle />
+          </div>
           <form onSubmit={submit} aria-busy={busy}>
             <label htmlFor="identifier">User ID or email</label>
             <input
@@ -101,7 +105,7 @@ export function Login({ register = false, returnTo }) {
                 aria-label={visible ? 'Hide password' : 'Show password'}
                 onClick={() => setVisible(!visible)}
               >
-                {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+                {visible ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
             {error && (
@@ -119,7 +123,7 @@ export function Login({ register = false, returnTo }) {
               ) : (
                 'Sign in'
               )}
-              {!busy && <ArrowRight size={18} />}
+              {!busy && <ArrowRight size={16} />}
             </button>
           </form>
           <span className="sr-status" role="status">
