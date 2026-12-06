@@ -6,6 +6,73 @@ import {
   offsetMonth,
 } from '../../src/model.js'
 
+test('desktop sidebar collapses by keyboard and keeps navigation on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 760 })
+  await page.goto('/register')
+  const user = 'sidebar-' + crypto.randomUUID().slice(0, 8)
+  await page.getByLabel('User ID or email').fill(user)
+  await page
+    .getByLabel('Password', { exact: true })
+    .fill('emulator-only-password')
+  await page.getByRole('button', { name: 'Create account' }).click()
+
+  const nav = page.getByRole('navigation', { name: 'Main navigation' })
+  const sidebar = page.locator('#wallet-sidebar')
+  const main = page.getByRole('main')
+  const collapse = page.getByRole('button', { name: 'Collapse sidebar' })
+  const expand = page.getByRole('button', { name: 'Expand sidebar' })
+  await expect(collapse).toHaveAttribute('aria-expanded', 'true')
+  await expect(sidebar).toHaveCSS('width', '224px')
+  await collapse.press('Enter')
+  await expect(expand).toHaveAttribute('aria-expanded', 'false')
+  await expect(expand).toBeFocused()
+  await expect(sidebar).toHaveCSS('width', '72px')
+  await expect(main).toHaveCSS('margin-inline-start', '72px')
+  await expect(nav.getByRole('link')).toHaveCount(4)
+  await expect(nav.getByRole('link', { name: 'Overview' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+
+  const udhari = nav.getByRole('link', { name: 'Udhari' })
+  const udhariLabel = udhari.getByText('Udhari')
+  await expect(udhariLabel).toBeHidden()
+  await udhari.focus()
+  await expect(udhariLabel).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(udhariLabel).toBeHidden()
+  await expect(udhari).toBeFocused()
+  await udhari.press('Enter')
+  await expect(
+    page.getByRole('heading', { name: 'Udhari', exact: true }),
+  ).toBeVisible()
+  await expect(udhari).toHaveAttribute('aria-current', 'page')
+  await expect(expand).toBeVisible()
+  await page.reload()
+  await expect(expand).toBeVisible()
+  await expect(sidebar).toHaveCSS('width', '72px')
+  await page.getByRole('button', { name: 'Your account, ' + user }).click()
+  await expect(page.getByRole('dialog', { name: 'Your account' })).toBeVisible()
+  await page.getByRole('button', { name: 'Close dialog' }).click()
+
+  await page.setViewportSize({ width: 360, height: 760 })
+  await expect(expand).toBeHidden()
+  await expect(udhariLabel).toBeVisible()
+  await expect(main).toHaveCSS('margin-inline-start', '0px')
+  await nav.getByRole('link', { name: 'Savings' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Savings', exact: true }),
+  ).toBeVisible()
+
+  await page.setViewportSize({ width: 1280, height: 760 })
+  await expect(expand).toBeVisible()
+  await expand.press('Space')
+  await expect(collapse).toHaveAttribute('aria-expanded', 'true')
+  await expect(sidebar).toHaveCSS('width', '224px')
+})
+
 for (const width of [360, 1280]) {
   test(
     'money flows, calculator and sign-out at ' + width + 'px',
@@ -63,6 +130,17 @@ for (const width of [360, 1280]) {
       await page.getByLabel('Description (optional)').fill('Travel')
       await page.getByLabel('Amount (₹)').fill('100')
       await button('Save Udhari entry').click()
+      const deleteUdhari = button('Delete Udhari: Sample borrower')
+      const deleteDialog = page.getByRole('dialog', {
+        name: 'Delete Udhari entry?',
+      })
+      await deleteUdhari.click()
+      await expect(deleteDialog).toContainText('Sample borrower')
+      await expect(deleteDialog).toContainText('repayment history')
+      await deleteDialog
+        .getByRole('button', { name: 'Keep Udhari entry' })
+        .click()
+      await expect(deleteDialog).toHaveCount(0)
       await button('Record repayment').click()
       await page.getByLabel('Amount (₹)').fill('25.25')
       await button('Save repayment').click()
@@ -102,14 +180,37 @@ for (const width of [360, 1280]) {
         '₹0',
       ])
       await fit()
+      await deleteUdhari.click()
+      await deleteDialog
+        .getByRole('button', { name: 'Delete Udhari entry', exact: true })
+        .click()
+      await expect(deleteDialog).toHaveCount(0)
+      await expect(heading('Sample borrower')).toHaveCount(0)
+      await page.reload()
+      await expect(page.getByText('No udhari records')).toBeVisible()
       await nav.getByText('Savings').click()
       await button('Add savings').click()
       await page.getByLabel('Name', { exact: true }).fill('Term deposit')
       await page.getByLabel('Amount (₹)').fill('500')
       await button('Save savings entry').click()
       await expect(heading('Term deposit')).toBeVisible()
+      const savings = page.getByRole('list', { name: 'Savings entries' })
+      const row = savings.getByRole('listitem')
+      expect((await row.boundingBox()).height).toBeLessThanOrEqual(64)
+      const editSavings = button('Edit savings: Term deposit')
+      expect((await editSavings.boundingBox()).height).toBeGreaterThanOrEqual(
+        44,
+      )
+      const savingsFilter = page.getByRole('combobox', {
+        name: 'Filter savings by type',
+      })
+      await savingsFilter.selectOption('Fund')
+      await expect(page.getByText('No savings of this type.')).toBeVisible()
+      await savingsFilter.selectOption('')
+      await expect(heading('Term deposit')).toBeVisible()
+      await fit()
       await page.reload()
-      await button('Edit savings: Term deposit').click()
+      await editSavings.click()
       await button('Delete savings entry').click()
       await button('Keep savings entry').click()
       await button('Delete savings entry').click()
@@ -135,8 +236,8 @@ for (const width of [360, 1280]) {
   )
 }
 
-// Hold a single request until the pending UI has been inspected.
-async function hold(page, pattern) {
+// Hold matching requests until the pending UI has been inspected.
+async function hold(page, pattern, times = 1) {
   let resume
   const gate = new Promise((resolve) => {
     resume = resolve
@@ -147,7 +248,7 @@ async function hold(page, pattern) {
       await gate
       await route.continue()
     },
-    { times: 1 },
+    { times },
   )
   return resume
 }
@@ -160,10 +261,10 @@ test('pending states are visible, prevent resubmission and respect reduced motio
   await page.goto('/register', { waitUntil: 'commit' })
   const loader = page.getByRole('status').filter({ hasText: 'Opening Wallet' })
   await expect(loader).toBeVisible()
-  await expect(loader.locator('.wallet-spinner')).toHaveCSS(
-    'animation-name',
-    'none',
-  )
+  const startupSkeleton = loader.locator('.skeleton-field').first()
+  await expect(startupSkeleton).toBeVisible()
+  await expect(startupSkeleton).toHaveCSS('animation-name', 'none')
+  await expect(loader.locator('.wallet-spinner')).toHaveCount(0)
   start()
 
   await page
@@ -174,13 +275,21 @@ test('pending states are visible, prevent resubmission and respect reduced motio
     .fill('emulator-only-password')
   const authenticate = await hold(page, /accounts:signUp/)
   const loadLedger = await hold(page, /Firestore\/Listen\/channel/)
+  const loadBalance = await hold(page, /:runAggregationQuery/, 10)
   await page.getByRole('button', { name: 'Create account' }).click()
   const creating = page.getByRole('button', { name: 'Creating account…' })
   await expect(creating).toBeVisible()
   await expect(creating).toBeDisabled()
   authenticate()
-  await expect(page.locator('.loading-ledger')).toBeVisible()
+  const overviewSkeleton = page.locator('.loading-ledger')
+  await expect(overviewSkeleton.locator('.skeleton-metrics')).toBeVisible()
+  await expect(overviewSkeleton.locator('.skeleton-bar')).toHaveCount(6)
+  await expect(overviewSkeleton.locator('.wallet-spinner')).toHaveCount(0)
   loadLedger()
+  await expect(overviewSkeleton).toHaveCount(0)
+  await expect(page.locator('.loading-amount--balance')).toBeVisible()
+  loadBalance()
+  await expect(page.locator('.balance-value')).toBeVisible()
 
   await page.getByRole('button', { name: 'Add transaction' }).click()
   await page.getByLabel('Amount (₹)').fill('2')

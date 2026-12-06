@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Engraving } from './Engraving'
-import { Wallet, CircleArrowOutUpRight } from 'lucide-react'
+import { Wallet, ChartPie } from 'lucide-react'
 import {
   expenseCategories,
   monthDate,
@@ -9,6 +9,7 @@ import {
   preciseMoney,
 } from './model'
 import { Empty, MoneyFlow } from './ui'
+import { LoadingAmount } from './Loading'
 
 export function Balance({ balance, delayed, flow }) {
   const [integer, decimal] =
@@ -20,15 +21,15 @@ export function Balance({ balance, delayed, flow }) {
         <div className="balance-label">
           <Wallet size={17} strokeWidth={1.7} /> Total balance
         </div>
-        {balance === null ? (
-          <p role="status">
-            {delayed ? 'Balance unavailable' : 'Loading balance…'}
-          </p>
-        ) : (
+        {balance !== null ? (
           <div className="balance-value">
             {integer}
             <span>.{decimal}</span>
           </div>
+        ) : delayed ? (
+          <p role="status">Balance unavailable</p>
+        ) : (
+          <LoadingAmount balance label="Loading balance…" />
         )}
         {balance !== null && delayed && (
           <p role="status">Showing last confirmed historical balance</p>
@@ -162,7 +163,7 @@ export function Spending({ expenses }) {
     <section className="panel spending">
       <div className="panel-top">
         <h2>Spending breakdown</h2>
-        <CircleArrowOutUpRight size={17} className="muted-icon" />
+        <ChartPie size={17} className="muted-icon" aria-hidden="true" />
       </div>
       {total ? (
         <>

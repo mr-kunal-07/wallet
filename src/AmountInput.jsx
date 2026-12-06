@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { Calculator } from 'lucide-react'
+import { Calculator, Check } from 'lucide-react'
 import { preciseMoney } from './model'
 
 import { calculatePaise, maxPaise } from './amount'
@@ -139,7 +139,7 @@ export function AmountInput({ amount, maximum = maxPaise }) {
               disabled={!valid}
               onClick={apply}
             >
-              Use result
+              <Check size={16} aria-hidden="true" /> Use result
             </button>
           </div>
           {ready && !valid && (

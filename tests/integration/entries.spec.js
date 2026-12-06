@@ -205,10 +205,11 @@ test('paginated ledgers retain full totals and Overview includes older history',
       page.getByRole('region', { name: 'Monthly snapshot' }),
     ).toContainText('₹50')
     await page.goto('/savings')
-    await expect(page.locator('.udhari-record')).toHaveCount(50)
-    await expect(page.locator('.ledger-summary strong')).toHaveText('₹51')
+    const savings = page.getByRole('list', { name: 'Savings entries' })
+    await expect(savings.getByRole('listitem')).toHaveCount(50)
+    await expect(page.locator('.savings-total strong')).toHaveText('₹51')
     await page.getByRole('button', { name: 'Load more entries' }).click()
-    await expect(page.locator('.udhari-record')).toHaveCount(51)
+    await expect(savings.getByRole('listitem')).toHaveCount(51)
     await expect(
       page.getByRole('heading', { name: 'Saving 0', exact: true }),
     ).toBeVisible()

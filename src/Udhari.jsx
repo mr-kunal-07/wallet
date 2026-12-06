@@ -1,5 +1,14 @@
 import { useMemo, useState } from 'react'
-import { Check } from 'lucide-react'
+import {
+  Check,
+  ChevronDown,
+  HandCoins,
+  ListFilter,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { entryRef } from './database'
 import { recordRepayment, saveEntry } from './entries'
 import { readAmount, maxPaise } from './amount'
@@ -7,7 +16,7 @@ import { dateLabel, localDate, preciseMoney } from './model'
 import { Empty, Modal } from './ui'
 import { Actions, useSave } from './Forms'
 import { AmountInput } from './AmountInput'
-import { PendingLabel } from './Loading'
+import { LoadingAmount, PendingLabel } from './Loading'
 
 export function Udhari({ uid, rows, notify, fullTotals, paging }) {
   const [filter, setFilter] = useState('all')
@@ -16,6 +25,7 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
   const editing = form?.mode === 'edit'
   const repayment = form?.mode === 'repay'
   const completing = form?.mode === 'complete'
+  const deleting = form?.mode === 'delete'
   const state = useSave((action) => {
     setForm(null)
     if (completing) notify('Udhari marked complete')
@@ -24,8 +34,11 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
 
   function open(mode, row = {}) {
     state.reset()
+    if (mode === 'delete') state.setConfirm(true)
     setForm({ mode, row, date: localDate() })
   }
+
+  const remove = () => saveEntry(entryRef(uid, 'udhari', entry.id), entry, null)
 
   function submit(event) {
     event.preventDefault()
@@ -70,32 +83,46 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
     return result
   }, [rows])
   const balances = fullTotals ? fullTotals.totals : loadedTotals
+  const loadingBalances = !balances && !fullTotals?.error && !paging.disabled
   return (
     <div className="udhari">
       <div className="panel ledger-summary">
         <div className="tone-positive">
           <small>To collect</small>
           <br />
-          <strong>{balances ? preciseMoney(balances.lent) : '—'}</strong>
+          <strong>
+            {loadingBalances ? (
+              <LoadingAmount label="Loading amount to collect…" />
+            ) : balances ? (
+              preciseMoney(balances.lent)
+            ) : (
+              '—'
+            )}
+          </strong>
         </div>
         <div className="tone-negative">
           <small>To repay</small>
           <br />
-          <strong>{balances ? preciseMoney(balances.borrowed) : '—'}</strong>
+          <strong>
+            {loadingBalances ? (
+              <LoadingAmount label="Loading amount to repay…" />
+            ) : balances ? (
+              preciseMoney(balances.borrowed)
+            ) : (
+              '—'
+            )}
+          </strong>
         </div>
         <button className="button primary" onClick={() => open('add')}>
-          Add Udhari
+          <Plus size={16} aria-hidden="true" /> Add Udhari
         </button>
       </div>
-      {fullTotals && (fullTotals.error || !balances) && (
-        <p role="status">
-          {fullTotals.error
-            ? 'Live totals are temporarily unavailable.'
-            : 'Loading totals…'}
-        </p>
+      {fullTotals?.error && (
+        <p role="status">Live totals are temporarily unavailable.</p>
       )}
       {rows.length > 0 && (
         <label className="ledger-filter">
+          <ListFilter size={16} aria-hidden="true" />
           Show
           <select
             value={filter}
@@ -172,7 +199,7 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
               aria-label={'Edit Udhari: ' + row.name}
               onClick={() => open('edit', row)}
             >
-              Edit
+              <Pencil size={16} aria-hidden="true" /> Edit
             </button>
             {row.remaining > 0 && (
               <>
@@ -180,7 +207,7 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
                   className="button secondary"
                   onClick={() => open('repay', row)}
                 >
-                  Record repayment
+                  <HandCoins size={16} aria-hidden="true" /> Record repayment
                 </button>
                 <button
                   className="button secondary"
@@ -190,6 +217,14 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
                 </button>
               </>
             )}
+            <button
+              type="button"
+              className="button secondary udhari-delete-entry"
+              aria-label={'Delete Udhari: ' + row.name}
+              onClick={() => open('delete', row)}
+            >
+              <Trash2 size={16} aria-hidden="true" /> Delete
+            </button>
           </div>
         </section>
       ))}
@@ -199,6 +234,7 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
           disabled={paging.pending || paging.disabled}
           onClick={paging.load}
         >
+          <ChevronDown size={16} aria-hidden="true" />
           {paging.pending ? 'Loading more…' : 'Load more entries'}
         </button>
       )}
@@ -221,7 +257,7 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
           )}
           <div className="form-actions">
             <button className="button secondary" onClick={() => setForm(null)}>
-              Cancel
+              <X size={16} aria-hidden="true" /> Cancel
             </button>
             <button
               className="button primary"
@@ -239,13 +275,35 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
               {state.busy ? (
                 <PendingLabel>Saving…</PendingLabel>
               ) : (
-                'Mark complete'
+                <>
+                  <Check size={16} aria-hidden="true" /> Mark complete
+                </>
               )}
             </button>
           </div>
         </Modal>
       )}
-      {entry && !completing && (
+      {deleting && (
+        <Modal
+          title="Delete Udhari entry?"
+          busy={state.busy}
+          close={() => setForm(null)}
+        >
+          <Actions
+            state={state}
+            label="Udhari entry"
+            remove={remove}
+            confirmMessage={
+              <>
+                Delete <strong>{entry.name}</strong> and its repayment history?
+                This action is permanent.
+              </>
+            }
+            cancelDelete={() => setForm(null)}
+          />
+        </Modal>
+      )}
+      {entry && !completing && !deleting && (
         <Modal
           title={
             editing
@@ -312,9 +370,7 @@ export function Udhari({ uid, rows, notify, fullTotals, paging }) {
               state={state}
               edit={editing}
               label={repayment ? 'repayment' : 'Udhari entry'}
-              remove={() =>
-                saveEntry(entryRef(uid, 'udhari', entry.id), entry, null)
-              }
+              remove={remove}
             />
           </form>
         </Modal>

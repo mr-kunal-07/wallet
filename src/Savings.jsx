@@ -1,4 +1,16 @@
 import { useMemo, useState } from 'react'
+import {
+  ChartPie,
+  ChevronDown,
+  Landmark,
+  Layers,
+  ListFilter,
+  Pencil,
+  PiggyBank,
+  Plus,
+  TrendingUp,
+  WalletCards,
+} from 'lucide-react'
 import { entryRef } from './database'
 import { saveEntry } from './entries'
 import { readAmount } from './amount'
@@ -6,13 +18,14 @@ import { dateLabel, localDate, preciseMoney } from './model'
 import { Empty, Modal } from './ui'
 import { AmountInput } from './AmountInput'
 import { Actions, useSave } from './Forms'
+import { LoadingAmount } from './Loading'
 
 const kinds = {
-  FD: 'Fixed deposit (FD)',
-  Fund: 'Fund',
-  Investment: 'Investment',
-  BC: 'BC',
-  Other: 'Other',
+  FD: { label: 'Fixed deposit (FD)', icon: Landmark },
+  Fund: { label: 'Fund', icon: ChartPie },
+  Investment: { label: 'Investment', icon: TrendingUp },
+  BC: { label: 'BC', icon: WalletCards },
+  Other: { label: 'Other', icon: Layers },
 }
 
 export function Savings({ uid, rows, notify, fullTotals, paging }) {
@@ -49,12 +62,24 @@ export function Savings({ uid, rows, notify, fullTotals, paging }) {
   )
   const total = fullTotals ? fullTotals.totals?.total : loadedTotal
   return (
-    <div className="udhari">
-      <div className="panel ledger-summary">
-        <div className="tone-savings">
-          <small>Total placed</small>
-          <br />
-          <strong>{total == null ? '—' : preciseMoney(total)}</strong>
+    <div className="savings-ledger">
+      <div className="panel savings-toolbar">
+        <div className="savings-total">
+          <span className="savings-icon">
+            <PiggyBank size={17} aria-hidden="true" />
+          </span>
+          <div>
+            <small>Total placed</small>
+            <strong className="tone-savings">
+              {total != null ? (
+                preciseMoney(total)
+              ) : fullTotals?.error || paging.disabled ? (
+                '—'
+              ) : (
+                <LoadingAmount label="Loading savings total…" />
+              )}
+            </strong>
+          </div>
         </div>
         <button
           className="button primary"
@@ -63,31 +88,29 @@ export function Savings({ uid, rows, notify, fullTotals, paging }) {
             setAdding({})
           }}
         >
+          <Plus size={16} aria-hidden="true" />
           Add savings
         </button>
+        {rows.length > 0 && (
+          <label className="ledger-filter savings-filter">
+            <ListFilter size={16} aria-hidden="true" />
+            <select
+              aria-label="Filter savings by type"
+              value={kindFilter}
+              onChange={(event) => setKindFilter(event.target.value)}
+            >
+              <option value="">All savings</option>
+              {Object.entries(kinds).map(([id, { label }]) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
-      {fullTotals && (fullTotals.error || total == null) && (
-        <p role="status">
-          {fullTotals.error
-            ? 'Live totals are temporarily unavailable.'
-            : 'Loading totals…'}
-        </p>
-      )}
-      {rows.length > 0 && (
-        <label className="ledger-filter">
-          Type
-          <select
-            value={kindFilter}
-            onChange={(event) => setKindFilter(event.target.value)}
-          >
-            <option value="">All savings</option>
-            {Object.entries(kinds).map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+      {fullTotals?.error && (
+        <p role="status">Live totals are temporarily unavailable.</p>
       )}
       {rows.length > 0 && !shown.length && (
         <p role="status" className="panel ledger-empty">
@@ -98,38 +121,55 @@ export function Savings({ uid, rows, notify, fullTotals, paging }) {
       )}
       {!rows.length && (
         <section className="panel">
-          <Empty title="No savings entries">
+          <Empty title="No savings entries" icon={PiggyBank}>
             Add an FD, fund, investment, or BC.
           </Empty>
         </section>
       )}
-      {shown.map((row) => (
-        <section className="panel udhari-record" key={row.id}>
-          <div className="panel-top">
-            <h2>{row.name}</h2>
-            <strong className="tone-savings">{preciseMoney(row.amount)}</strong>
-          </div>
-          <p>
-            {kinds[row.kind]} · {dateLabel(row.date, true)}
-          </p>
-          <button
-            className="button secondary"
-            aria-label={'Edit savings: ' + row.name}
-            onClick={() => {
-              state.reset()
-              setAdding(row)
-            }}
-          >
-            Edit
-          </button>
-        </section>
-      ))}
+      {shown.length > 0 && (
+        <ul
+          className="panel savings-list"
+          role="list"
+          aria-label="Savings entries"
+        >
+          {shown.map((row) => {
+            const { icon: KindIcon, label } = kinds[row.kind] ?? kinds.Other
+            return (
+              <li className="savings-record" key={row.id}>
+                <span className="savings-icon">
+                  <KindIcon size={16} aria-hidden="true" />
+                </span>
+                <div className="savings-record-details">
+                  <h2>{row.name}</h2>
+                  <p>
+                    {label} · {dateLabel(row.date, true)}
+                  </p>
+                </div>
+                <strong className="tone-savings">
+                  {preciseMoney(row.amount)}
+                </strong>
+                <button
+                  className="icon-button savings-edit"
+                  aria-label={'Edit savings: ' + row.name}
+                  onClick={() => {
+                    state.reset()
+                    setAdding(row)
+                  }}
+                >
+                  <Pencil size={16} aria-hidden="true" />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
       {paging.more && (
         <button
           className="button secondary"
           disabled={paging.pending || paging.disabled}
           onClick={paging.load}
         >
+          <ChevronDown size={16} aria-hidden="true" />
           {paging.pending ? 'Loading more…' : 'Load more entries'}
         </button>
       )}
@@ -152,28 +192,30 @@ export function Savings({ uid, rows, notify, fullTotals, paging }) {
                 maxLength={80}
               />
             </label>
-            <label>
-              Type
-              <select name="kind" defaultValue={adding.kind}>
-                {Object.entries(kinds).map(([id, label]) => (
-                  <option key={id} value={id}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="form-grid">
+              <label>
+                Type
+                <select name="kind" defaultValue={adding.kind}>
+                  {Object.entries(kinds).map(([id, { label }]) => (
+                    <option key={id} value={id}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Date
+                <input
+                  name="date"
+                  type="date"
+                  min="1900-01-01"
+                  max={localDate()}
+                  defaultValue={adding.date || localDate()}
+                  required
+                />
+              </label>
+            </div>
             <AmountInput amount={adding.amount} />
-            <label>
-              Date
-              <input
-                name="date"
-                type="date"
-                min="1900-01-01"
-                max={localDate()}
-                defaultValue={adding.date || localDate()}
-                required
-              />
-            </label>
             <Actions
               state={state}
               edit={!!adding.id}

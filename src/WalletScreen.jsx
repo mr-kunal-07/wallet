@@ -2,16 +2,22 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { loginId } from './identity'
 import { Button } from '@carbon/react'
-import { Add, Dashboard } from '@carbon/icons-react'
+import { Add } from '@carbon/icons-react'
 import {
   ArrowDownUp,
   ArrowRight as Arrow,
   Check,
   ChevronRight,
   HandCoins,
+  LayoutDashboard,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pencil,
   PiggyBank,
+  RefreshCw,
   Search,
+  X,
 } from 'lucide-react'
 import { useEntries, useProfile } from './useWallet'
 import { saveEntry } from './entries'
@@ -43,13 +49,22 @@ const views = {
   udhari: 'Udhari',
 }
 const navs = {
-  overview: Dashboard,
+  overview: LayoutDashboard,
   transactions: ArrowDownUp,
   savings: PiggyBank,
   udhari: HandCoins,
 }
 const emptyRows = []
 const ledgerPageSize = 50
+const sidebarPreference = 'wallet.sidebar.collapsed'
+
+function savedSidebarPreference() {
+  try {
+    return window.localStorage.getItem(sidebarPreference) === 'true'
+  } catch {
+    return false
+  }
+}
 
 function subscribeToConnection(callback) {
   window.addEventListener('online', callback)
@@ -61,6 +76,110 @@ function subscribeToConnection(callback) {
 }
 
 const isOnline = () => navigator.onLine
+
+function WalletSidebar({ name, account, collapsed, toggle }) {
+  const [hideHints, setHideHints] = useState(false)
+  const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose
+
+  useEffect(() => {
+    if (!collapsed) return
+    function dismissHint(event) {
+      if (event.key === 'Escape') setHideHints(true)
+    }
+    window.addEventListener('keydown', dismissHint)
+    return () => window.removeEventListener('keydown', dismissHint)
+  }, [collapsed])
+
+  return (
+    <aside
+      className="sidebar"
+      id="wallet-sidebar"
+      data-hide-hints={hideHints ? '' : undefined}
+      onPointerOver={() => setHideHints(false)}
+      onFocus={() => setHideHints(false)}
+    >
+      <div className="sidebar-header">
+        <Link
+          to="/"
+          className="brand desktop-brand"
+          aria-label="Wallet overview"
+        >
+          <span className="brand-mark" aria-hidden="true">
+            W
+          </span>
+          <span className="sidebar-brand-label">
+            Wallet<span className="brand-period">.</span>
+          </span>
+        </Link>
+        <button
+          type="button"
+          className="sidebar-toggle sidebar-control"
+          aria-label={label}
+          aria-controls="wallet-sidebar"
+          aria-expanded={!collapsed}
+          onClick={() => {
+            setHideHints(false)
+            toggle()
+          }}
+        >
+          <ToggleIcon size={18} aria-hidden="true" />
+          <span className="sidebar-control-label" aria-hidden="true">
+            {label}
+          </span>
+        </button>
+      </div>
+      <nav aria-label="Main navigation">
+        <ul className="sidebar-links" role="list">
+          {Object.entries(navs).map(([id, Icon]) => (
+            <li key={id}>
+              <NavLink
+                className="sidebar-control"
+                to={routes[id]}
+                end
+                aria-label={views[id]}
+              >
+                <Icon size={19} aria-hidden="true" />
+                <span className="sidebar-control-label" aria-hidden="true">
+                  {views[id]}
+                </span>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="sidebar-bottom">
+        <button
+          type="button"
+          className="account-switch sidebar-control"
+          aria-label={'Your account, ' + name}
+          onClick={account}
+        >
+          <span className="avatar" aria-hidden="true">
+            {name.slice(0, 1).toUpperCase()}
+          </span>
+          <span className="sidebar-account-label">
+            <strong>{name}</strong>
+            <small>
+              {localFirebase ? 'Local Firebase' : 'Personal account'}
+            </small>
+          </span>
+          <ChevronRight
+            className="sidebar-account-arrow"
+            size={15}
+            aria-hidden="true"
+          />
+          <span
+            className="sidebar-account-hint sidebar-control-label"
+            aria-hidden="true"
+          >
+            Your account
+          </span>
+        </button>
+      </div>
+    </aside>
+  )
+}
 
 function BudgetCards({ budgets, expenses, edit }) {
   return (
@@ -228,7 +347,7 @@ function Transactions({ rows, flow, edit }) {
                 setCategory('')
               }}
             >
-              Clear filters
+              <X size={15} aria-hidden="true" /> Clear filters
             </button>
           )}
         </div>
@@ -253,6 +372,9 @@ export default function WalletScreen({ user, logout, page }) {
   const [signingOut, setSigningOut] = useState(false)
   const [notice, setNotice] = useState('')
   const [ledgerWindow, setLedgerWindow] = useState(null)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    savedSidebarPreference,
+  )
   useEffect(() => {
     setDialog(null)
     document.title = views[page] + ' · Wallet'
@@ -360,6 +482,15 @@ export default function WalletScreen({ user, logout, page }) {
     setLogoutError('')
     setDialog({ kind: 'profile' })
   }
+  function toggleSidebar() {
+    const next = !sidebarCollapsed
+    setSidebarCollapsed(next)
+    try {
+      window.localStorage.setItem(sidebarPreference, String(next))
+    } catch {
+      // The control still works when storage is blocked.
+    }
+  }
   async function save(key, id, value, original) {
     await saveEntry(entryRef(uid, key, id), original, value)
     setNotice(
@@ -368,7 +499,10 @@ export default function WalletScreen({ user, logout, page }) {
     )
   }
   return (
-    <div className="shell">
+    <div
+      className="shell"
+      data-sidebar={sidebarCollapsed ? 'collapsed' : undefined}
+    >
       <a
         className="skip-link"
         href="#main-content"
@@ -394,42 +528,15 @@ export default function WalletScreen({ user, logout, page }) {
           <span className="avatar">{name.slice(0, 1).toUpperCase()}</span>
         </button>
       </header>
-      <aside className="sidebar">
-        <Link to="/" className="brand desktop-brand">
-          <span className="brand-mark" aria-hidden="true">
-            W
-          </span>
-          Wallet<span className="brand-period">.</span>
-        </Link>
-        <nav aria-label="Main navigation">
-          {Object.entries(views)
-            .filter(([id]) => navs[id])
-            .map(([id, label]) => {
-              const Icon = navs[id]
-              return (
-                <NavLink to={routes[id]} end key={id}>
-                  <Icon size={19} />
-                  {label}
-                </NavLink>
-              )
-            })}
-        </nav>
-        <div className="sidebar-bottom">
-          <button className="account-switch" onClick={account}>
-            <span className="avatar">{name.slice(0, 1).toUpperCase()}</span>
-            <span>
-              <strong>{name}</strong>
-              <small>
-                {localFirebase ? 'Local Firebase' : 'Personal account'}
-              </small>
-            </span>
-            <ChevronRight size={15} />
-          </button>
-        </div>
-      </aside>
+      <WalletSidebar
+        name={name}
+        account={account}
+        collapsed={sidebarCollapsed}
+        toggle={toggleSidebar}
+      />
       <main id="main-content" tabIndex={-1}>
         <header
-          className={overview ? 'page-header overview-header' : 'page-header'}
+          className={`page-header ${overview ? 'overview-header' : page === 'savings' ? 'savings-heading' : ''}`}
         >
           <div>
             <div className="heading-title">
@@ -481,7 +588,7 @@ export default function WalletScreen({ user, logout, page }) {
           <div role="alert" className="failure">
             <p>{profile.failure}</p>
             <button className="button secondary" onClick={profile.retry}>
-              Retry profile
+              <RefreshCw size={15} aria-hidden="true" /> Retry profile
             </button>
           </div>
         )}
@@ -489,7 +596,7 @@ export default function WalletScreen({ user, logout, page }) {
           <div className="sync-status" role="status">
             Showing last synced data. Wallet couldn’t refresh.
             <button className="button secondary" onClick={retry}>
-              Retry
+              <RefreshCw size={15} aria-hidden="true" /> Retry
             </button>
           </div>
         )}
@@ -506,7 +613,7 @@ export default function WalletScreen({ user, logout, page }) {
           <div role="alert" className="failure">
             <p>{failure}</p>
             <button className="button secondary" onClick={retry}>
-              Retry
+              <RefreshCw size={15} aria-hidden="true" /> Retry
             </button>
           </div>
         ) : (loading || awaitingServer) && !online ? (
@@ -515,7 +622,7 @@ export default function WalletScreen({ user, logout, page }) {
           </p>
         ) : loading || awaitingServer ? (
           <LoadingState
-            layout="ledger"
+            layout={page}
             label={
               awaitingServer
                 ? 'Waiting for Firebase to confirm your records. Check your connection.'
@@ -555,7 +662,8 @@ export default function WalletScreen({ user, logout, page }) {
                   !!(
                     (older.error && !older.needsIndex) ||
                     legacyHistory.failure ||
-                    legacyHistory.refreshFailure
+                    legacyHistory.refreshFailure ||
+                    (!online && !prior)
                   )
                 }
                 flow={flow}
@@ -673,7 +781,9 @@ export default function WalletScreen({ user, logout, page }) {
             {signingOut ? (
               <PendingLabel>Signing out…</PendingLabel>
             ) : (
-              'Sign out'
+              <>
+                <LogOut size={16} aria-hidden="true" /> Sign out
+              </>
             )}
           </button>
         </Modal>

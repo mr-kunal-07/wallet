@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ArrowDownLeft, ArrowUpRight, Trash2 } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Check, Trash2, X } from 'lucide-react'
 import {
   categories,
   currentMonth,
@@ -48,7 +48,14 @@ export function useSave(close) {
   }
   return { err, busy, confirm, setConfirm, run, reset }
 }
-export function Actions({ state, edit, remove, label }) {
+export function Actions({
+  state,
+  edit,
+  remove,
+  label,
+  confirmMessage,
+  cancelDelete,
+}) {
   return (
     <>
       <span className="sr-status" role="status">
@@ -65,15 +72,19 @@ export function Actions({ state, edit, remove, label }) {
       )}
       {state.confirm ? (
         <div className="confirm-box">
-          <p>Delete this {label}? This action is permanent.</p>
+          <p>
+            {confirmMessage ?? (
+              <>Delete this {label}? This action is permanent.</>
+            )}
+          </p>
           <div>
             <button
               type="button"
               className="button secondary"
               disabled={state.busy}
-              onClick={() => state.setConfirm(false)}
+              onClick={cancelDelete ?? (() => state.setConfirm(false))}
             >
-              Keep {label}
+              <X size={16} aria-hidden="true" /> Keep {label}
             </button>
             <button
               type="button"
@@ -84,7 +95,9 @@ export function Actions({ state, edit, remove, label }) {
               {state.busy ? (
                 <PendingLabel>Deleting…</PendingLabel>
               ) : (
-                'Delete ' + label
+                <>
+                  <Trash2 size={16} aria-hidden="true" /> Delete {label}
+                </>
               )}
             </button>
           </div>
@@ -99,14 +112,16 @@ export function Actions({ state, edit, remove, label }) {
               disabled={state.busy}
               onClick={() => state.setConfirm(true)}
             >
-              <Trash2 size={18} />
+              <Trash2 size={18} aria-hidden="true" />
             </button>
           )}
           <button className="button primary" disabled={state.busy}>
             {state.busy ? (
               <PendingLabel>Saving…</PendingLabel>
             ) : (
-              'Save ' + label
+              <>
+                <Check size={16} aria-hidden="true" /> Save {label}
+              </>
             )}
           </button>
         </div>

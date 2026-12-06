@@ -17,7 +17,13 @@
   <body>
     <div id="root">
       <div class="wallet-loading loading-session" role="status">
-        <span class="pending-label"><span class="wallet-spinner" aria-hidden="true"></span>Opening Wallet…</span>
+        <span class="sr-status">Opening Wallet…</span>
+        <div class="skeleton-session" aria-hidden="true">
+          <span class="skeleton-block skeleton-heading"></span>
+          <span class="skeleton-block skeleton-field"></span>
+          <span class="skeleton-block skeleton-field"></span>
+          <span class="skeleton-block skeleton-button"></span>
+        </div>
       </div>
     </div>
     <noscript>Enable JavaScript to open Wallet.</noscript>

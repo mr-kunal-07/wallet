@@ -194,11 +194,11 @@ export function MonthPicker({ month, onChange }) {
     </div>
   )
 }
-export function Empty({ title, children }) {
+export function Empty({ title, children, icon: Icon = WalletCards }) {
   return (
     <div className="empty">
       <span>
-        <WalletCards size={24} strokeWidth={1.5} />
+        <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
       </span>
       <strong>{title}</strong>
       <p>{children}</p>
